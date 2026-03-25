@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lower Grades Report - {{ student.full_name() }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            font-size: 11pt;
+            line-height: 1.3;
+        }
+        h2, h3 {
+            text-align: center;
+            margin: 5px 0;
+        }
+        .school-name {
+            font-size: 24pt;
+            font-weight: bold;
+            text-align: center;
+            color: #1a2b4c;
+            margin-bottom: 5px;
+        }
+        .report-title {
+            font-size: 14pt;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .student-info {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+        .student-info td {
+            border: 1px solid #000;
+            padding: 5px;
+        }
+        .subjects-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+        .subjects-table th {
+            background-color: #ddd;
+            border: 1px solid #000;
+            padding: 5px;
+            text-align: center;
+        }
+        .subjects-table td {
+            border: 1px solid #000;
+            padding: 5px;
+        }
+        .subject-row {
+            font-weight: bold;
+            background-color: #f0f0f0;
+        }
+        .sub-row td:first-child {
+            padding-left: 20px;
+        }
+        .grading-scale {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+        .grading-scale td {
+            border: 1px solid #000;
+            padding: 3px;
+        }
+        .footer {
+            margin-top: 20px;
+        }
+        .signature-line {
+            width: 200px;
+            border-bottom: 1px solid #000;
+            margin-top: 5px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="school-name">DEEPER LIFE ENGLISH MEDIUM SCHOOL</div>
+    <div class="report-title">LOWER PRIMARY REPORT – {{ term }} {{ year }}</div>
+
+    <table class="student-info">
+        <tr>
+            <td><strong>STUDENT NAME:</strong> {{ student.full_name() }}</td>
+            <td><strong>CLASS:</strong> {{ student.class.name if student.class else 'N/A' }}</td>
+            <td><strong>ROLL NO.:</strong> {{ student.id }}</td>
+        </tr>
+        <tr>
+            <td><strong>YEAR:</strong> {{ year }}</td>
+            <td><strong>TERM:</strong> {{ term }}</td>
+            <td><strong>NO. OF SCHOOL DAYS ATTENDED:</strong>  – </td>
+        </tr>
+        <tr>
+            <td><strong>ABSENT:</strong> –</td>
+            <td colspan="2"><strong>TEACHER'S NAME:</strong> –</td>
+        </tr>
+    </table>
+
+    <table class="subjects-table">
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Total Marks</th>
+                <th>Marks Obtained</th>
+                <th>Percentage %</th>
+                <th>Performance Level</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for subject, components in subjects.items() %}
+                {% set subject_total = components|sum(attribute='score') %}
+                {% set subject_max = components|sum(attribute='max') %}
+                {% set subject_pct = (subject_total / subject_max * 100) if subject_max > 0 else 0 %}
+                <!-- Subject main row (collapsible) -->
+                <tr class="subject-row">
+                    <td><strong>{{ subject }}</strong></td>
+                    <td>{{ "%.0f"|format(subject_max) }}</td>
+                    <td>{{ "%.0f"|format(subject_total) }}</td>
+                    <td>{{ "%.1f"|format(subject_pct) }}%</td>
+                    <td>{{ performance_level(subject_pct) }}</td>
+                </tr>
+                <!-- Sub‑rows for each component -->
+                {% for comp in components %}
+                <tr class="sub-row">
+                    <td> - {{ comp.sub }}</td>
+                    <td>{{ "%.0f"|format(comp.max) }}</td>
+                    <td>{{ "%.0f"|format(comp.score) }}</td>
+                    <td>{{ "%.1f"|format(comp.pct) }}%</td>
+                    <td>{{ performance_level(comp.pct) }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr><td colspan="5">No grades available.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <table class="grading-scale">
+        <tr>
+            <td><strong>Mastery based grading</strong></td>
+            <td>90–100 Excellent</td>
+            <td>80–89 Very Good</td>
+            <td>60–79 Good</td>
+            <td>50–59 Average</td>
+            <td>0–49 Below Average</td>
+        </tr>
+    </table>
+
+    <div style="margin-top: 20px;">
+        <strong>Result: Average:</strong> {{ "%.1f"|format(average_pct) }}% – {{ performance_level(average_pct) }}
+    </div>
+
+    <div class="footer">
+        <p><strong>Teacher's Remarks:</strong> {{ teacher_remarks }}</p>
+        <p style="margin-top: 30px;">
+            <span style="float: left;"><strong>Teacher's Signature:</strong> ____________________</span>
+            <span style="float: right;"><strong>Principal:</strong> ____________________</span>
+        </p>
+        <p style="clear: both; margin-top: 40px;">
+            <strong>Proprietor:</strong> ____________________
+        </p>
+        <p style="text-align: right; font-size: 10pt; margin-top: 20px;">
+            Generated on {{ now().strftime('%d %B %Y at %H:%M') }}
+        </p>
+    </div>
+</body>
+</html>

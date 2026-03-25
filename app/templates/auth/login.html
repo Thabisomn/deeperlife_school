@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block styles %}
+{{ super() }}
+<style>
+    html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+    }
+    body {
+        background-image: url("{{ url_for('static', filename='images/logo.png') }}");
+        background-size: auto 90%;
+        background-position: center center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        background-color: #f8f9fc;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+    }
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(255, 255, 255, 0.9);
+        z-index: -1;
+    }
+    /* Override the main container to be full width and no padding */
+    .container.my-4 {
+        width: 100%;
+        max-width: 100%;
+        padding: 0;
+        margin: 0; 
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    .login-wrapper {
+        flex: 1;
+        display: flex;
+        flex-direction: column;   
+        justify-content: space-between;
+        min-height: 0;  /* allows flex children to shrink */
+    }
+    .scrolling-banner {
+        background-color: rgba(212, 237, 218, 0.9);
+        margin: 0;  
+        width: 100%;
+    }
+    .bottom-content {
+        text-align: center;
+        padding: 1rem 2rem 2rem 2rem;
+        width: 100%;
+        background: transparent;
+        margin: 0;
+    }
+    .spacer {
+        flex: 1;   
+    }
+    /* Increase font size for scrolling school name */
+    .scrolling-text {
+        font-size: 4.1rem;
+        font-weight: 700;
+    }
+</style>
+{% endblock %}
+{% block navbar_right %}
+    <form class="d-flex align-items-center" method="POST" action="{{ url_for('auth.login') }}">
+        <input class="form-control me-2" type="email" name="email" placeholder="Email" required autofocus>
+        <input class="form-control me-2" type="password" name="password" placeholder="Password" required>
+        <button class="btn btn-outline-light" type="submit">Login</button>
+    </form>
+{% endblock %}
+{% block content %}
+<div class="login-wrapper">
+    <!-- Scrolling Banner (top) – only school name -->
+    <div class="scrolling-banner">
+        <div class="scrolling-text">
+            Deeper Life English Medium School
+        </div>
+    </div>
+        
+    <!-- Spacer that expands to fill remaining space, pushing bottom content down -->
+    <div class="spacer"></div>
+
+    <!-- Bottom content – will be at the bottom of the viewport -->
+    <div class="bottom-content">
+        <h2>Welcome</h2>
+        <p>Please log in using your institutional credentials.</p>
+        <div class="mt-4">
+            <a href="{{ url_for('auth.forgot_password') }}" class="text-decoration-none me-3">Forgot password?</a>
+            <a href="{{ url_for('auth.resend_confirmation') }}" class="text-decoration-none">Resend confirmation</a>
+        </div>
+        <!-- Motto added below the links -->
+        <p class="motto mt-3">Excellence with Godliness</p>
+    </div>
+</div>
+{% endblock %}

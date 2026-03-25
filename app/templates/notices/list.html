@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Notices{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="module-header">
+    <i class="fas fa-bullhorn"></i>
+    <span>Notices</span>
+</div>
+    {% if session.user_role in ['admin', 'principal', 'proprietor', 'teacher'] %}
+    <a href="/notices/create" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Post Notice
+    </a>
+    {% endif %}
+</div>
+
+<div class="row">
+    {% for notice in notices %}
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+
+                <h5 class="mb-0 fw-bold notice-title">{{ notice.title }}</h5>               
+            <span class="badge bg-info">{{ notice.category_name or 'General' }}</span>
+            </div>
+            <div class="card-body">
+                <p class="card-text">{{ notice.content|truncate(150) }}</p>
+                <p class="small text-muted">
+                    Posted by {{ notice.posted_by_name }} on {{ notice.posted_date[:10] }}
+                    {% if notice.expiry_date %}
+                    | Expires: {{ notice.expiry_date }}
+                    {% endif %}
+                </p>
+                <div class="btn-group" role="group">
+                    <a href="/notices/{{ notice.id }}" class="btn btn-sm btn-info">View</a>
+                    {% if session.user_role in ['admin', 'principal', 'proprietor'] or session.user_id == notice.posted_by %}
+                    <a href="/notices/{{ notice.id }}/edit" class="btn btn-sm btn-warning">Edit</a>
+                    <form action="/notices/{{ notice.id }}/delete" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <p class="text-center">No notices found.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

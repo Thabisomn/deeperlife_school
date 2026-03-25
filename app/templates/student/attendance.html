@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}My Attendance{% endblock %}
+{% block content %}
+<h2>Attendance Records</h2>
+<table class="table table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Remarks</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for record in attendance.records %}
+        <tr>
+            <td>{{ record.date }}</td>
+            <td>
+                <span class="badge 
+                    {% if record.status == 'present' %}bg-success
+                    {% elif record.status == 'absent' %}bg-danger
+                    {% elif record.status == 'late' %}bg-warning text-dark
+                    {% else %}bg-secondary{% endif %}">
+                    {{ record.status }}
+                </span>
+            </td>
+            <td>{{ record.remarks or '' }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="3" class="text-center">No attendance records found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<a href="/student/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+{% endblock %}

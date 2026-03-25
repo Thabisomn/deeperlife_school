@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Invoice #{{ invoice.id }}{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-file-invoice"></i>
+    <span>Invoice #{{ invoice.id }}</span>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <table class="table">
+            <tr><th>Student</th><td>{{ invoice.student_name }}</td></tr>
+            <tr><th>Amount</th><td>{{ invoice.amount }}</td></tr>
+            <tr><th>Due Date</th><td>{{ invoice.due_date }}</td></tr>
+            <tr><th>Status</th><td><span class="badge bg-{{ 'success' if invoice.status=='paid' else 'warning' }}">{{ invoice.status }}</span></td></tr>
+            <tr><th>Description</th><td>{{ invoice.description }}</td></tr>
+            {% if invoice.created_at %}
+            <tr><th>Created</th><td>{{ invoice.created_at[:10] }}</td></tr>
+            {% endif %}>
+        </table>
+        <a href="/invoices/{{ invoice.id }}/edit" class="btn btn-warning">Edit</a>
+        <form action="/invoices/{{ invoice.id }}/delete" method="post" class="d-inline">
+            <button type="submit" class="btn btn-danger" onclick="return confirm('Delete this invoice?')">Delete</button>
+        </form>
+        <a href="/invoices/{{ invoice.id }}/pdf" class="btn btn-sm btn-info" target="_blank">
+            <i class="fas fa-file-pdf"></i> PDF
+        </a>
+        <a href="/invoices" class="btn btn-secondary">Back</a>
+    </div>
+</div>
+
+<h3>Payments</h3>
+{% if invoice.payments %}
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Amount</th>
+            <th>Method</th>
+            <th>Reference</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in invoice.payments %}
+        <tr>
+            <td>{{ p.payment_date }}</td>
+            <td>{{ p.amount_paid }}</td>
+            <td>{{ p.method }}</td>
+            <td>{{ p.reference }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No payments recorded.</p>
+{% endif %}
+<a href="/payments/create?invoice_id={{ invoice.id }}" class="btn btn-sm btn-success">Add Payment</a>
+{% endblock %}

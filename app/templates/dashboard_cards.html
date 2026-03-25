@@ -1,0 +1,85 @@
+<div class="row">
+    {% if session.user_role in ['admin', 'principal', 'proprietor', 'teacher'] %}
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Students</h5>
+                <p class="card-text">Manage student records</p>
+                <a href="/students" class="btn btn-primary">Go to Students</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if session.user_role in ['admin', 'principal', 'proprietor'] %}
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Staff</h5>
+                <p class="card-text">Manage staff</p>
+                <a href="/staff" class="btn btn-primary">Go to Staff</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if session.user_role in ['admin', 'principal', 'proprietor', 'teacher'] %}
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Attendance</h5>
+                <p class="card-text">Clock in/out and view records</p>
+                <a href="/attendance" class="btn btn-primary">Go to Attendance</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if session.user_role in ['admin', 'principal', 'proprietor', 'accountant'] %}
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Finance</h5>
+                <p class="card-text">Invoices, payments, expenses</p>
+                <a href="/finance" class="btn btn-primary">Go to Finance</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if session.user_role in ['admin', 'principal', 'proprietor', 'accountant'] %}
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Inventory</h5>
+                <p class="card-text">Manage store items</p>
+                <a href="/inventory" class="btn btn-primary">Go to Inventory</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if session.user_role in ['admin', 'principal', 'proprietor', 'teacher'] %}
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Notices</h5>
+                <p class="card-text">View and post notices</p>
+                <a href="/notices" class="btn btn-primary">Go to Notices</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if session.user_role in ['admin', 'principal', 'proprietor'] %}
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Classes</h5>
+                <p class="card-text">Manage classes and teacher assignments</p>
+                <a href="/classes" class="btn btn-primary">Go to Classes</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>

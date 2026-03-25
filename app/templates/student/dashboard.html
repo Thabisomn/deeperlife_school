@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Welcome, {{ student.full_name }}</h1>
+
+    <div class="row">
+        <!-- Quick Info Card -->
+        <div class="col-md-4 mb-3">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <h5 class="card-title">Class</h5>
+                    <p class="card-text">{{ student.class_name or 'Not assigned' }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <h5 class="card-title">Guardian</h5>
+                    <p class="card-text">{{ student.guardian_name or 'Not provided' }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <h5 class="card-title">Enrollment Date</h5>
+                    <p class="card-text">{{ student.enrollment_date }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Grades -->
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Recent Grades</h5>
+                </div>
+                <div class="card-body">
+                    {% if grades %}
+                    <ul class="list-group">
+                        {% for grade in grades[:5] %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ grade.assessment_name }}
+                            <span class="badge bg-info">{{ grade.score }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    <a href="/student/grades" class="btn btn-sm btn-primary mt-2">View All</a>
+                    {% else %}
+                    <p>No grades recorded yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Summary -->
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Attendance Summary</h5>
+                </div>
+                <div class="card-body">
+                    {% if attendance and attendance.summary %}
+                    <p>Present: {{ attendance.summary.present }}</p>
+                    <p>Absent: {{ attendance.summary.absent }}</p>
+                    <p>Late: {{ attendance.summary.late }}</p>
+                    <p>Overall: {{ attendance.summary.attendance_percentage }}%</p>
+                    <a href="/student/attendance" class="btn btn-sm btn-primary">Details</a>
+                    {% else %}
+                    <p>No attendance records found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Notices -->
+    <div class="row">
+        <div class="col-12 mb-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">School Notices</h5>
+                </div>
+                <div class="card-body">
+                    {% if notices %}
+                    <div class="list-group">
+                        {% for notice in notices[:3] %}
+                        <a href="/notices/{{ notice.id }}" class="list-group-item list-group-item-action">
+                            <h6 class="mb-1">{{ notice.title }}</h6>
+                            <small>{{ notice.posted_date[:10] }}</small>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    <a href="/student/notices" class="btn btn-sm btn-primary mt-2">View All</a>
+                    {% else %}
+                    <p>No new notices.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

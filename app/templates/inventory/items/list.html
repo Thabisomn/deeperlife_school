@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Items{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="module-header">
+        <i class="fas fa-boxes"></i>
+        <span>Items</span>
+    </div>
+    <a href="/inventory/items/create" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add Item
+    </a>
+</div>
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Quantity</th>
+            <th>Unit</th>
+            <th>Reorder Level</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+        <tr>
+            <td>{{ item.id }}</td>
+            <td>{{ item.name }}</td>
+            <td>{{ item.category_name }}</td>
+            <td>{{ item.current_quantity }}</td>
+            <td>{{ item.unit }}</td>
+            <td>
+                <span class="badge {% if item.current_quantity <= item.reorder_level %}bg-danger{% else %}bg-success{% endif %}">
+                    {{ item.reorder_level }}
+                </span>
+            </td>
+            <td>
+                <a href="/inventory/items/{{ item.id }}" class="btn btn-sm btn-info">
+                    <i class="fas fa-eye"></i>
+                </a>
+                <a href="/inventory/items/{{ item.id }}/edit" class="btn btn-sm btn-warning">
+                    <i class="fas fa-edit"></i>
+                </a>
+                <form action="/inventory/items/{{ item.id }}/delete" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this item?')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

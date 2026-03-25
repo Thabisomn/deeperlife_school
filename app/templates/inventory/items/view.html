@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-box-open"></i>
+    <span>{{ item.name }}</span>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table">
+            <tr><th>ID</th><td>{{ item.id }}</td></tr>
+            <tr><th>Name</th><td>{{ item.name }}</td></tr>
+            <tr><th>Description</th><td>{{ item.description or 'N/A' }}</td></tr>
+            <tr><th>Category</th><td>{{ item.category_name or 'N/A' }}</td></tr>
+            <tr><th>Unit</th><td>{{ item.unit or 'N/A' }}</td></tr>
+            <tr><th>Current Quantity</th><td>{{ item.current_quantity }}</td></tr>
+            <tr><th>Reorder Level</th><td>{{ item.reorder_level }}</td></tr>
+            <tr><th>Cost Price</th><td>{{ item.cost_price or 'N/A' }}</td></tr>
+            <tr><th>Selling Price</th><td>{{ item.selling_price or 'N/A' }}</td></tr>
+        </table>
+        <a href="/inventory/items/{{ item.id }}/edit" class="btn btn-warning">Edit</a>
+        <a href="/inventory/items" class="btn btn-secondary">Back</a>
+    </div>
+</div>
+
+<h3>Stock Movements</h3>
+<a href="/inventory/movements/create?item_id={{ item.id }}" class="btn btn-sm btn-success mb-2">
+    <i class="fas fa-plus"></i> Add Movement
+</a>
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Quantity</th>
+            <th>Reference</th>
+            <th>Notes</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for m in item.movements %}
+        <tr>
+            <td>{{ m.date[:10] }}</td>
+            <td>{{ m.movement_type }}</td>
+            <td>{{ m.quantity }}</td>
+            <td>{{ m.reference }}</td>
+            <td>{{ m.notes }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5" class="text-center">No movements recorded.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

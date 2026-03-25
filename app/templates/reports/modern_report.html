@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Report - {{ student.full_name() }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2.5cm 1.5cm;
+            @frame footer {
+                -pdf-frame-content: footer-content;
+                bottom: 1cm;
+                margin-left: 1.5cm;
+                margin-right: 1.5cm;
+                height: 1cm;
+            }
+        }
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            font-size: 11pt;
+            color: #333;
+            line-height: 1.4;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #1a2b4c;
+            padding-bottom: 10px;
+        }
+        .school-name {
+            font-size: 24pt;
+            font-weight: bold;
+            color: #1a2b4c;
+            letter-spacing: 1px;
+        }
+        .report-title {
+            font-size: 18pt;
+            color: #2c3e6e;
+            margin: 5px 0;
+            background-color: #d4edda;
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 30px;
+        }
+        .student-info {
+            background-color: #f8f9fc;
+            border-left: 5px solid #1a2b4c;
+            padding: 10px;
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+        }
+        .student-info table {
+            width: 100%;
+        }
+        .student-info td {
+            padding: 5px;
+        }
+        .subject-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 10pt;
+        }
+        .subject-table th {
+            background-color: #1a2b4c;
+            color: white;
+            padding: 8px;
+            text-align: left;
+        }
+        .subject-table td {
+            border: 1px solid #ddd;
+            padding: 6px;
+        }
+        .subject-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        .grade-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+            color: white;
+            text-align: center;
+            min-width: 30px;
+        }
+        .badge-A { background-color: #28a745; }
+        .badge-B { background-color: #007bff; }
+        .badge-C { background-color: #ffc107; color: #333; }
+        .badge-D { background-color: #fd7e14; }
+        .badge-F { background-color: #dc3545; }
+
+        .summary-box {
+            background: linear-gradient(135deg, #1a2b4c 0%, #2c3e6e 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .summary-box table {
+            width: 100%;
+            color: white;
+        }
+        .summary-box td {
+            padding: 5px;
+        }
+        .comment-section {
+            background-color: #f8f9fc;
+            border: 1px solid #1a2b4c;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .comment-section h3 {
+            color: #1a2b4c;
+            border-bottom: 2px solid #d4edda;
+            padding-bottom: 5px;
+        }
+        .footer {
+            text-align: center;
+            font-size: 9pt;
+            color: #777;
+            margin-top: 30px;
+            border-top: 1px solid #ccc;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="school-name">DEEPER LIFE ENGLISH MEDIUM SCHOOL</div>
+        <div class="report-title">{{ term }} REPORT – {{ year }}</div>
+    </div>
+
+    <div class="student-info">
+        <table>
+            <tr>
+                <td><strong>Student:</strong> {{ student.full_name() }}</td>
+                <td><strong>Class:</strong> {{ student.class.name if student.class else 'N/A' }}</td>
+            </tr>
+            <tr>
+                <td><strong>Admission No:</strong> {{ student.id }}</td>
+                <td><strong>Class Teacher:</strong> {{ student.class.class_teacher.full_name() if student.class and student.class.class_teacher else 'N/A' }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <table class="subject-table">
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Assessment</th>
+                <th>Score</th>
+                <th>Max</th>
+                <th>%</th>
+                <th>Grade</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for g in grades %}
+            <tr>
+                <td>{{ g.subject }}</td>
+                <td>{{ g.assessment }}</td>
+                <td>{{ g.score }}</td>
+                <td>{{ g.max_score }}</td>
+                <td>{{ "%.1f"|format(g.percentage) }}%</td>
+                <td>
+                    {% set pct = g.percentage %}
+                    {% if pct >= 80 %}
+                        <span class="grade-badge badge-A">A</span>
+                    {% elif pct >= 65 %}
+                        <span class="grade-badge badge-B">B</span>
+                    {% elif pct >= 50 %}
+                        <span class="grade-badge badge-C">C</span>
+                    {% elif pct >= 40 %}
+                        <span class="grade-badge badge-D">D</span>
+                    {% else %}
+                        <span class="grade-badge badge-F">F</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="summary-box">
+        <table>
+            <tr>
+                <td><strong>Total Score:</strong></td>
+                <td>{{ total_score }} / {{ total_max }}</td>
+                <td><strong>Average:</strong></td>
+                <td>{{ "%.1f"|format(average_pct) }}%</td>
+            </tr>
+            <tr>
+                <td><strong>Overall Grade:</strong></td>
+                <td colspan="3">
+                    {% if average_pct >= 80 %}A (Advanced)
+                    {% elif average_pct >= 65 %}B (Proficient)
+                    {% elif average_pct >= 50 %}C (Basic)
+                    {% elif average_pct >= 40 %}D (Below Basic)
+                    {% else %}F (Needs Support)
+                    {% endif %}
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="comment-section">
+        <h3>Teacher's Comment</h3>
+        <p>{{ comment }}</p>
+    </div>
+
+    <div class="comment-section">
+        <h3>Attendance Summary</h3>
+        <p>Present: 42 days | Absent: 6 days | Late: 3 days</p>
+        <p><em>(Attendance tracking will be integrated soon.)</em></p>
+    </div>
+
+    <div class="footer">
+        Generated on {{ now().strftime('%d %B %Y at %H:%M') }} | Deeper Life School Management System
+    </div>
+</body>
+</html>

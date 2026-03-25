@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Select Class{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-chalkboard-teacher"></i>
+    <span>Select a Class</span>
+</div>
+<div class="row">
+    {% for class in classes %}
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <h5 class="card-title">{{ class.name }}</h5>
+                <p class="card-text">{{ class.academic_year }}</p>
+                <p class="card-text">Students: {{ class.student_count }}</p>
+                <a href="/students?class_id={{ class.id }}" class="btn btn-primary">
+                    <i class="fas fa-users"></i> View Students
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <p class="text-center">No classes found. <a href="/classes/create">Add a class</a></p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

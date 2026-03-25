@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}Financial Reports{% endblock %}
+{% block content %}
+{{ ckeditor.load() }}  <!-- not needed but harmless -->
+<div class="module-header">
+    <i class="fas fa-chart-pie"></i>
+    <span>Financial Reports</span>
+</div>
+
+<!-- Tabs navigation -->
+<ul class="nav nav-tabs mb-4" id="reportTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="pl-tab" data-bs-toggle="tab" data-bs-target="#pl" type="button" role="tab">Profit & Loss</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="balance-tab" data-bs-toggle="tab" data-bs-target="#balance" type="button" role="tab">Balance Sheet</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="cashflow-tab" data-bs-toggle="tab" data-bs-target="#cashflow" type="button" role="tab">Cash Flow</button>
+    </li>
+</ul>
+
+<!-- Tab panes -->
+<div class="tab-content">
+    <!-- Profit & Loss -->
+    <div class="tab-pane fade show active" id="pl" role="tabpanel">
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label for="pl_start_date">Start Date</label>
+                <input type="date" class="form-control" id="pl_start_date" value="{{ now.strftime('%Y-%m-01') }}">
+            </div>
+            <div class="col-md-4">
+                <label for="pl_end_date">End Date</label>
+                <input type="date" class="form-control" id="pl_end_date" value="{{ now.strftime('%Y-%m-%d') }}">
+            </div>
+            <div class="col-md-4 align-self-end">
+                <button class="btn btn-primary" onclick="loadPL()">Update</button>
+                <button class="btn btn-success" onclick="exportPL('csv')">CSV</button>
+                <button class="btn btn-danger" onclick="exportPL('pdf')">PDF</button>
+            </div>
+        </div>
+        <div id="pl_content" class="card p-3">
+            <div class="text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Balance Sheet -->
+    <div class="tab-pane fade" id="balance" role="tabpanel">
+        <div id="balance_content" class="card p-3">
+            <div class="text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cash Flow -->
+    <div class="tab-pane fade" id="cashflow" role="tabpanel">
+        <div id="cashflow_content" class="card p-3">
+            <div class="text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const headers = { 'Authorization': 'Bearer {{ session.access_token }}' };
+
+function formatNumber(x) {
+    return parseFloat(x).toFixed(2);
+}
+
+// ---------- Profit & Loss ----------
+function loadPL() {
+    const start = document.getElementById('pl_start_date').value;
+    const end = document.getElementById('pl_end_date').value;
+    fetch(`/api/profit-loss?start_date=${start}&end_date=${end}`, { headers })
+        .then(res => res.json())
+        .then(data => {
+            let html = `
+                <h5>Period: ${data.period.start} to ${data.period.end}</h5>
+                <table class="table table-bordered">
+                    <tr><th>Total Payments (Income)</th><td>${formatNumber(data.total_payments)}</td></tr>
+                    <tr><th>Total Expenses</th><td>${formatNumber(data.total_expenses)}</td></tr>
+                    <tr class="table-primary"><th>Net Income</th><td>${formatNumber(data.net_income)}</td></tr>
+                </table>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Income Breakdown</h6>
+                        <ul class="list-group">`;
+            if (data.income_breakdown.length) {
+                data.income_breakdown.forEach(item => {
+                    html += `<li class="list-group-item d-flex justify-content-between align-items-center">
+                        ${item.description} <span class="badge bg-success">${formatNumber(item.amount)}</span>
+                    </li>`;
+                });
+            } else {
+                html += '<li class="list-group-item">No income breakdown</li>';
+            }
+            html += `</ul></div>
+                    <div class="col-md-6">
+                        <h6>Expense Breakdown</h6>
+                        <ul class="list-group">`;
+            if (data.expense_breakdown.length) {
+                data.expense_breakdown.forEach(item => {
+                    html += `<li class="list-group-item d-flex justify-content-between align-items-center">
+                        ${item.category} <span class="badge bg-danger">${formatNumber(item.amount)}</span>
+                    </li>`;
+                });
+            } else {
+                html += '<li class="list-group-item">No expense breakdown</li>';
+            }
+            html += `</ul></div></div>`;
+            document.getElementById('pl_content').innerHTML = html;
+        })
+        .catch(err => {
+            document.getElementById('pl_content').innerHTML = '<p class="text-danger">Failed to load.</p>';
+            console.error(err);
+        });
+}
+
+function exportPL(format) {
+    const start = document.getElementById('pl_start_date').value;
+    const end = document.getElementById('pl_end_date').value;
+    const url = `/api/profit-loss?start_date=${start}&end_date=${end}&export=${format}`;
+    // For simplicity, we'll just open the URL in a new tab; you'll need to implement export endpoints later.
+    window.open(url, '_blank');
+}
+
+// ---------- Balance Sheet ----------
+function loadBalance() {
+    fetch('/api/balance-sheet', { headers })
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById('balance_content').innerHTML = `
+                <h5>Balance Sheet (as of today)</h5>
+                <table class="table table-bordered">
+                    <tr><th colspan="2">Assets</th></tr>
+                    <tr><td>Cash</td><td>${formatNumber(data.assets.cash)}</td></tr>
+                    <tr><th colspan="2">Liabilities</th></tr>
+                    <tr><td>Outstanding Invoices</td><td>${formatNumber(data.liabilities.outstanding_invoices)}</td></tr>
+                    <tr class="table-primary"><th>Equity</th><td>${formatNumber(data.equity)}</td></tr>
+                </table>
+            `;
+        })
+        .catch(err => {
+            document.getElementById('balance_content').innerHTML = '<p class="text-danger">Failed to load.</p>';
+            console.error(err);
+        });
+}
+
+// ---------- Cash Flow ----------
+function loadCashFlow() {
+    fetch('/api/cash-flow?months=6', { headers })
+        .then(res => res.json())
+        .then(data => {
+            let html = '<h5>Monthly Cash Flow (last 6 months)</h5>';
+            html += '<table class="table table-striped"><thead><tr><th>Month</th><th>Payments</th><th>Expenses</th><th>Net</th></tr></thead><tbody>';
+            data.forEach(row => {
+                html += `<tr>
+                    <td>${row.month}</td>
+                    <td>${formatNumber(row.payments)}</td>
+                    <td>${formatNumber(row.expenses)}</td>
+                    <td>${formatNumber(row.net)}</td>
+                </tr>`;
+            });
+            html += '</tbody></table>';
+            document.getElementById('cashflow_content').innerHTML = html;
+        })
+        .catch(err => {
+            document.getElementById('cashflow_content').innerHTML = '<p class="text-danger">Failed to load.</p>';
+            console.error(err);
+        });
+}
+
+// Initial loads
+document.addEventListener('DOMContentLoaded', function() {
+    loadPL();
+    loadBalance();
+    loadCashFlow();
+});
+</script>
+{% endblock %}

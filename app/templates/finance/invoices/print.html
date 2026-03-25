@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Invoice #{{ invoice.id }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .school-name { font-size: 24px; font-weight: bold; color: #1a2b4c; }
+        .invoice-title { font-size: 20px; margin: 10px 0; color: #2c3e6e; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #d4edda; }
+        .total { font-weight: bold; }
+        .footer { margin-top: 40px; text-align: right; font-style: italic; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="school-name">Deeper Life English Medium School</div>
+        <div class="invoice-title">Invoice #{{ invoice.id }}</div>
+    </div>
+    <p><strong>Student:</strong> {{ invoice.student_name }}</p>
+    <p><strong>Due Date:</strong> {{ invoice.due_date }}</p>
+    <p><strong>Status:</strong> {{ invoice.status }}</p>
+    <p><strong>Description:</strong> {{ invoice.description }}</p>
+    <h3>Amount: {{ invoice.amount }}</h3>
+
+    {% if invoice.payments %}
+    <h4>Payments</h4>
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Amount</th>
+                <th>Method</th>
+                <th>Reference</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in invoice.payments %}
+            <tr>
+                <td>{{ p.payment_date }}</td>
+                <td>{{ p.amount_paid }}</td>
+                <td>{{ p.method }}</td>
+                <td>{{ p.reference }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    <hr>
+    <p class="footer">Generated on {{ now().strftime('%Y-%m-%d %H:%M') }}</p>
+</body>
+</html>

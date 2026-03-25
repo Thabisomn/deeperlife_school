@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Create Lesson Plan{% endblock %}
+{% block content %}
+{{ ckeditor.load() }}
+<div class="module-header">
+    <i class="fas fa-book-open"></i>
+    <span>Create Lesson Plan</span>
+</div>
+<form method="POST">
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label for="teacher_id">Teacher</label>
+            <select class="form-control" id="teacher_id" name="teacher_id" required>
+                <option value="">Select teacher</option>
+                {% for t in teachers %}
+                <option value="{{ t.id }}">{{ t.full_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label for="subject_id">Subject</label>
+            <select class="form-control" id="subject_id" name="subject_id" required>
+                <option value="">Select subject</option>
+                {% for s in subjects %}
+                <option value="{{ s.id }}">{{ s.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label for="class_id">Class</label>
+            <select class="form-control" id="class_id" name="class_id" required>
+                <option value="">Select class</option>
+                {% for c in classes %}
+                <option value="{{ c.id }}">{{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label for="topic">Topic</label>
+            <input type="text" class="form-control" id="topic" name="topic" required>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label for="sub_topic">Sub‑topic</label>
+            <input type="text" class="form-control" id="sub_topic" name="sub_topic">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label for="date">Date</label>
+            <input type="date" class="form-control" id="date" name="date" required>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label for="duration">Duration</label>
+            <input type="text" class="form-control" id="duration" name="duration" placeholder="e.g., 45 minutes">
+        </div>
+    </div>
+    <div class="mb-3">
+        <label for="objectives">Objectives</label>
+        {{ ckeditor.create(name='objectives') }}
+    </div>
+    <div class="mb-3">
+        <label for="materials">Materials</label>
+        {{ ckeditor.create(name='materials') }}
+    </div>
+    <div class="mb-3">
+        <label for="teaching_steps">Teaching Steps</label>
+        {{ ckeditor.create(name='teaching_steps') }}
+    </div>
+    <div class="mb-3">
+        <label for="assessment">Assessment</label>
+        {{ ckeditor.create(name='assessment') }}
+    </div>
+    <div class="mb-3">
+        <label for="reflection">Reflection (after lesson)</label>
+        {{ ckeditor.create(name='reflection') }}
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a href="/" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

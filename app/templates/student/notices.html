@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Notices{% endblock %}
+{% block content %}
+<h2>School Notices</h2>
+<div class="row">
+    {% for notice in notices %}
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h5>{{ notice.title }}</h5>
+            </div>
+            <div class="card-body">
+                <p>{{ notice.content }}</p>
+                <p class="small text-muted">Posted on {{ notice.posted_date[:10] }}</p>
+                <a href="/notices/{{ notice.id }}" class="btn btn-sm btn-primary">Read More</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <p>No notices available.</p>
+    </div>
+    {% endfor %}
+</div>
+<a href="/student/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+{% endblock %}

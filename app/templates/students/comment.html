@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Teacher Comment{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-comment"></i>
+    <span>Comment for Student #{{ student_id }} ({{ term }} {{ year }})</span>
+</div>
+
+<form method="POST">
+    <div class="mb-3">
+        <label for="comment" class="form-label">Comment</label>
+        <textarea class="form-control" id="comment" name="comment" rows="5" required>{{ comment.comment if comment else '' }}</textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a href="/students/{{ student_id }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

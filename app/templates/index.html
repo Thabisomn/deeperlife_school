@@ -1,0 +1,814 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="container">
+    {% if session.user_role in ['admin', 'principal', 'proprietor'] %}
+        <!-- Admin Dashboard -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Welcome, {{ session.first_name or session.user_email }}!</h1>
+            <span class="badge bg-primary fs-5">{{ session.user_role | capitalize }}</span>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary shadow">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title">Total Students</h6>
+                                <h2 class="mb-0" id="total-students">-</h2>
+                            </div>
+                            <i class="fas fa-users fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success shadow">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title">Total Staff</h6>
+                                <h2 class="mb-0" id="total-staff">-</h2>
+                            </div>
+                            <i class="fas fa-chalkboard-teacher fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-info shadow">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title">Classes</h6>
+                                <h2 class="mb-0" id="total-classes">-</h2>
+                            </div>
+                            <i class="fas fa-school fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning shadow">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title">Pending Fees</h6>
+                                <h2 class="mb-0" id="pending-fees">-</h2>
+                            </div>
+                            <i class="fas fa-money-bill-wave fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+<!-- Devotion Leader Card -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-info text-white">
+                <i class="fas fa-pray"></i> Today's Devotion Leader
+            </div>
+            <div class="card-body">
+                {% if today_devotion %}
+                    <h5>{{ today_devotion.staff.full_name() }}</h5>
+                    {% if today_devotion.notes %}
+                        <p class="text-muted">{{ today_devotion.notes }}</p>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted mb-0">No devotion leader assigned for today.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+            <!-- Current Duty Staff -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm bg-light-green">
+                        <div class="card-body">
+                            <h5 class="mb-3"><i class="fas fa-clock me-2 text-navy"></i>Staff on Duty This Week</h5>
+                            <div>
+                                {% if current_duty_staff %}
+                                    {% for s in current_duty_staff %}
+                                        <span class="badge bg-navy text-white me-2 mb-2 p-2">{{ s.full_name() }}</span>
+                                    {% endfor %}
+                                {% else %}
+                                    <p class="text-muted mb-0">No duty staff assigned for this week.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        <!-- Charts and Tables Row -->
+        <div class="row g-4">
+            <!-- Students per Class Chart -->
+            <div class="col-lg-6">
+                <div class="card shadow">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Students per Class</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="studentsPerClassChart" style="max-height: 300px;"></canvas>
+                    </div>
+                </div>
+            </div>
+            <!-- Recent Notices -->
+            <div class="col-lg-6">
+                <div class="card shadow">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Recent Notices</h5>
+                    </div>
+                    <div class="card-body" id="recent-notices">
+                        <p class="text-muted">Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Low Stock Alerts -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Low Stock Items</h5>
+                    </div>
+                    <div class="card-body" id="low-stock">
+                        <p class="text-muted">Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <a href="/students/create" class="btn btn-primary me-2 mb-2"><i class="fas fa-user-plus"></i> Add Student</a>
+                        <a href="/staff/create" class="btn btn-success me-2 mb-2"><i class="fas fa-user-tie"></i> Add Staff</a>
+                        <a href="/classes/create" class="btn btn-info me-2 mb-2"><i class="fas fa-chalkboard"></i> Add Class</a>
+                        <a href="/invoices/create" class="btn btn-warning me-2 mb-2"><i class="fas fa-file-invoice"></i> Create Invoice</a>
+                        <a href="/notices/create" class="btn btn-secondary me-2 mb-2"><i class="fas fa-bullhorn"></i> Post Notice</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- JavaScript to fetch and update data -->
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const headers = { 'Authorization': 'Bearer {{ session.access_token }}' };
+
+            fetch('/api/students', { headers })
+                .then(res => res.json())
+                .then(data => document.getElementById('total-students').textContent = data.length)
+                .catch(err => console.error('Error fetching students:', err));
+
+            fetch('/api/staff', { headers })
+                .then(res => res.json())
+                .then(data => document.getElementById('total-staff').textContent = data.length)
+                .catch(err => console.error('Error fetching staff:', err));
+
+            fetch('/api/classes', { headers })
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('total-classes').textContent = data.length;
+                    const classNames = data.map(c => c.name);
+                    const studentCounts = data.map(c => c.student_count);
+                    renderChart(classNames, studentCounts);
+                })
+                .catch(err => console.error('Error fetching classes:', err));
+
+            fetch('/api/summary', { headers })
+                .then(res => res.json())
+                .then(data => document.getElementById('pending-fees').textContent = data.outstanding_invoices_total || '0')
+                .catch(err => console.error('Error fetching summary:', err));
+
+            fetch('/api/notices', { headers })
+                .then(res => res.json())
+                .then(data => {
+                    const container = document.getElementById('recent-notices');
+                    if (data.length === 0) {
+                        container.innerHTML = '<p class="text-muted">No notices yet.</p>';
+                    } else {
+                        let html = '<ul class="list-group">';
+                        data.slice(0, 5).forEach(notice => {
+                            html += `<li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <a href="/notices/${notice.id}">${notice.title}</a>
+                                        <small class="text-muted">${notice.posted_date.slice(0,10)}</small>
+                                    </li>`;
+                        });
+                        html += '</ul>';
+                        container.innerHTML = html;
+                    }
+                })
+                .catch(err => {
+                    console.error('Error fetching notices:', err);
+                    document.getElementById('recent-notices').innerHTML = '<p class="text-danger">Failed to load notices.</p>';
+                });
+
+            fetch('/api/inventory/summary', { headers })
+                .then(res => res.json())
+                .then(data => {
+                    const container = document.getElementById('low-stock');
+                    if (data.low_stock_items && data.low_stock_items.length > 0) {
+                        let html = '<ul class="list-group">';
+                        data.low_stock_items.forEach(item => {
+                            html += `<li class="list-group-item d-flex justify-content-between align-items-center">
+                                        ${item.name} <span class="badge bg-danger">${item.current_quantity} left</span>
+                                    </li>`;
+                        });
+                        html += '</ul>';
+                        container.innerHTML = html;
+                    } else {
+                        container.innerHTML = '<p class="text-success">All items are well stocked.</p>';
+                    }
+                })
+                .catch(err => {
+                    console.error('Error fetching inventory:', err);
+                    document.getElementById('low-stock').innerHTML = '<p class="text-muted">Inventory data unavailable.</p>';
+                });
+
+            function renderChart(labels, data) {
+                const ctx = document.getElementById('studentsPerClassChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Number of Students',
+                            data: data,
+                            backgroundColor: 'rgba(26, 43, 76, 0.7)',
+                            borderColor: 'rgba(26, 43, 76, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            }
+        });
+        </script>
+
+    {% elif session.user_role == 'teacher' %}
+        <!-- ========== PROFESSIONAL TEACHER DASHBOARD ========== -->
+        <div class="container-fluid py-4">
+            <!-- Welcome Card with Live Clock -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card bg-primary text-white shadow-lg border-0 rounded-3">
+                        <div class="card-body p-4">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h1 class="display-4 fw-bold mb-2">
+                                        Welcome
+                                        {% if session.title %}
+                                            {{ session.title }}
+                                        {% else %}
+                                            Teacher
+                                        {% endif %}
+                                        {% if session.last_name %}
+                                            {{ session.last_name }}
+                                        {% else %}
+                                            {{ session.user_email }}
+                                        {% endif %}!
+                                    </h1>
+                                    <p class="lead mb-0">
+                                        <i class="fas fa-chalkboard-teacher me-2"></i>
+                                        {{ session.user_role | capitalize }} | {{ session.user_email }}
+                                    </p>
+                                </div>
+                                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                                    <div class="bg-white text-primary p-3 rounded-3 d-inline-block">
+                                        <div class="h2 mb-0" id="liveClock"></div>
+                                        <div class="small" id="liveDate"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0 bg-light-green rounded-circle p-3 me-3">
+                                    <i class="fas fa-users fa-2x text-navy"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="text-muted mb-1">Total Students</h6>
+                                    <h3 class="mb-0" id="totalStudents">-</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0 bg-light-green rounded-circle p-3 me-3">
+                                    <i class="fas fa-chalkboard fa-2x text-navy"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="text-muted mb-1">My Classes</h6>
+                                    <h3 class="mb-0" id="totalClasses">-</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0 bg-light-green rounded-circle p-3 me-3">
+                                    <i class="fas fa-tasks fa-2x text-navy"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="text-muted mb-1">Pending Tasks</h6>
+                                    <h3 class="mb-0" id="pendingTasks">-</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- My Classes Section -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-0 pt-4 px-4">
+                            <h4 class="mb-0"><i class="fas fa-chalkboard-teacher me-2 text-navy"></i>My Classes</h4>
+                        </div>
+                        <div class="card-body">
+                            <div id="classes-list" class="row g-4">
+                                <div class="col-12 text-center py-5">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity / Notices -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-0 pt-4 px-4">
+                            <h5 class="mb-0"><i class="fas fa-clock me-2 text-navy"></i>Today's Schedule</h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted mb-0">No upcoming events.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-0 pt-4 px-4">
+                            <h5 class="mb-0"><i class="fas fa-bullhorn me-2 text-navy"></i>Recent Notices</h5>
+                        </div>
+                        <div class="card-body" id="recent-notices">
+                            <p class="text-muted">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- JavaScript for teacher dashboard -->
+        <script>
+        // Live clock update
+        function updateClock() {
+            const now = new Date();
+            const optionsTime = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+            const optionsDate = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('liveClock').textContent = now.toLocaleTimeString([], optionsTime);
+            document.getElementById('liveDate').textContent = now.toLocaleDateString([], optionsDate);
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const headers = { 'Authorization': 'Bearer {{ session.access_token }}' };
+            let totalStudents = 0;
+
+            fetch('/api/staff/me', { headers })
+                .then(response => response.json())
+                .then(staff => {
+                    if (staff.id) {
+                        fetch(`/api/classes/teacher/${staff.id}/with-subjects`, { headers })
+                            .then(res => res.json())
+                            .then(classes => {
+                                const container = document.getElementById('classes-list');
+                                container.innerHTML = '';
+                                if (classes.length === 0) {
+                                    container.innerHTML = '<div class="col-12"><p class="text-muted">You are not assigned to any classes yet.</p></div>';
+                                } else {
+                                    document.getElementById('totalClasses').textContent = classes.length;
+                                    classes.forEach(cls => {
+                                        totalStudents += cls.student_count;
+                                        let subjectsHtml = '';
+                                        if (cls.subjects && cls.subjects.length > 0) {
+                                            subjectsHtml = '<div class="mt-2">';
+                                            cls.subjects.forEach(sub => {
+                                                subjectsHtml += `<span class="badge bg-light-green text-navy me-1 mb-1">${sub.name}</span>`;
+                                            });
+                                            subjectsHtml += '</div>';
+                                        } else {
+                                            subjectsHtml = '<p class="text-muted small">No subjects assigned.</p>';
+                                        }
+                                        const card = document.createElement('div');
+                                        card.className = 'col-md-6 col-lg-4';
+                                        card.innerHTML = `
+                                            <div class="card h-100 shadow-sm border-0">
+                                                <div class="card-header bg-navy text-white d-flex justify-content-between align-items-center">
+                                                    <h5 class="mb-0">${cls.name}</h5>
+                                                    <span class="badge bg-light-green text-navy">${cls.role.replace('_', ' ')}</span>
+                                                </div>
+                                                <div class="card-body">
+                                                    <p class="card-text"><strong>Academic Year:</strong> ${cls.academic_year}</p>
+                                                    <p class="card-text"><strong>Students:</strong> ${cls.student_count}</p>
+                                                    <p class="card-text"><strong>Subjects:</strong></p>
+                                                    ${subjectsHtml}
+                                                </div>
+                                                <div class="card-footer bg-white border-0 pb-3">
+                                                    <a href="/students?class_id=${cls.id}" class="btn btn-sm btn-outline-primary me-2">
+                                                        <i class="fas fa-users"></i> View Students
+                                                    </a>
+                                                    <a href="/grades/class/${cls.id}" class="btn btn-sm btn-outline-success">
+                                                        <i class="fas fa-pen"></i> Enter Grades
+                                                    </a>
+                                                    <a href="/attendance/class/${cls.id}" class="btn btn-sm btn-outline-warning me-2">
+                                                        <i class="fas fa-calendar-check"></i> Mark Attendance
+                                                    </a>
+                                                    <a href="/attendance/class/${cls.id}/records" class="btn btn-sm btn-outline-info">
+                                                        <i class="fas fa-history"></i> View Records
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        `;
+                                        container.appendChild(card);
+                                    });
+                                    document.getElementById('totalStudents').textContent = totalStudents;
+                                }
+                            });
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading teacher data:', error);
+                    document.getElementById('classes-list').innerHTML = '<div class="col-12"><p class="text-danger">Failed to load classes.</p></div>';
+                });
+
+            fetch('/api/notices', { headers })
+                .then(res => res.json())
+                .then(data => {
+                    const container = document.getElementById('recent-notices');
+                    if (data.length === 0) {
+                        container.innerHTML = '<p class="text-muted mb-0">No notices yet.</p>';
+                    } else {
+                        let html = '<ul class="list-unstyled mb-0">';
+                        data.slice(0, 3).forEach(notice => {
+                            html += `<li class="mb-2"><i class="fas fa-circle text-navy me-2 small"></i><a href="/notices/${notice.id}">${notice.title}</a> <span class="text-muted small">${notice.posted_date.slice(0,10)}</span></li>`;
+                        });
+                        html += '</ul>';
+                        container.innerHTML = html;
+                    }
+                })
+                .catch(err => {
+                    console.error('Error fetching notices:', err);
+                    document.getElementById('recent-notices').innerHTML = '<p class="text-muted">Notices unavailable.</p>';
+                });
+
+            // Dummy pending tasks (replace with real data later)
+            document.getElementById('pendingTasks').textContent = '3';
+        });
+        </script>
+
+    {% elif session.user_role == 'accountant' %}
+    <!-- Accountant Dashboard -->
+    <div class="container-fluid py-4">
+        <!-- Welcome Card -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card bg-primary text-white shadow-lg border-0 rounded-3">
+                    <div class="card-body p-4">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h1 class="display-4 fw-bold mb-2">
+                                    Welcome, {{ session.first_name or 'Accountant' }}!
+                                </h1>
+                                <p class="lead mb-0">
+                                    <i class="fas fa-coins me-2"></i>
+                                    {{ session.user_role | capitalize }} | {{ session.user_email }}
+                                </p>
+                            </div>
+                            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                                <div class="bg-white text-primary p-3 rounded-3 d-inline-block">
+                                    <div class="h2 mb-0" id="liveClock"></div>
+                                    <div class="small" id="liveDate"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0 bg-light-green rounded-circle p-3 me-3">
+                                <i class="fas fa-credit-card fa-2x text-navy"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="text-muted mb-1">Total Payments</h6>
+                                <h3 class="mb-0" id="totalPayments">-</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0 bg-light-green rounded-circle p-3 me-3">
+                                <i class="fas fa-shopping-cart fa-2x text-navy"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="text-muted mb-1">Total Expenses</h6>
+                                <h3 class="mb-0" id="totalExpenses">-</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0 bg-light-green rounded-circle p-3 me-3">
+                                <i class="fas fa-chart-line fa-2x text-navy"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="text-muted mb-1">Net Income</h6>
+                                <h3 class="mb-0" id="netIncome">-</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0 bg-light-green rounded-circle p-3 me-3">
+                                <i class="fas fa-exclamation-triangle fa-2x text-navy"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="text-muted mb-1">Overdue Invoices</h6>
+                                <h3 class="mb-0" id="overdueCount">-</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts and Tables -->
+        <div class="row g-4">
+            <!-- Income vs Expense Chart -->
+            <div class="col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Monthly Income vs Expenses</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="financeChart" style="height: 300px;"></canvas>
+                    </div>
+                </div>
+            </div>
+            <!-- Recent Payments -->
+            <div class="col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Recent Payments</h5>
+                        <a href="/payments" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                    <div class="card-body" id="recentPayments">
+                        <p class="text-muted">Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Second row -->
+        <div class="row g-4 mt-2">
+            <!-- Recent Expenses -->
+            <div class="col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Recent Expenses</h5>
+                        <a href="/expenses" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                    <div class="card-body" id="recentExpenses">
+                        <p class="text-muted">Loading...</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Overdue Invoices -->
+            <div class="col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Overdue Invoices</h5>
+                        <a href="/defaulters" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                    <div class="card-body" id="overdueInvoices">
+                        <p class="text-muted">Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <a href="/invoices/create" class="btn btn-primary me-2 mb-2">
+                            <i class="fas fa-plus-circle"></i> New Invoice
+                        </a>
+                        <a href="/payments/create" class="btn btn-success me-2 mb-2">
+                            <i class="fas fa-money-bill-wave"></i> Record Payment
+                        </a>
+                        <a href="/expenses/create" class="btn btn-warning me-2 mb-2">
+                            <i class="fas fa-cart-plus"></i> Add Expense
+                        </a>
+                        <a href="/finance/summary" class="btn btn-info me-2 mb-2">
+                            <i class="fas fa-chart-pie"></i> Full Summary
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+    // Live clock
+    function updateClock() {
+        const now = new Date();
+        const optionsTime = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+        const optionsDate = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('liveClock').textContent = now.toLocaleTimeString([], optionsTime);
+        document.getElementById('liveDate').textContent = now.toLocaleDateString([], optionsDate);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const headers = { 'Authorization': 'Bearer {{ session.access_token }}' };
+
+        // Fetch summary data
+        fetch('/api/summary', { headers })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('totalPayments').textContent = data.total_payments || '0';
+                document.getElementById('totalExpenses').textContent = data.total_expenses || '0';
+                document.getElementById('netIncome').textContent = data.net_income || '0';
+                document.getElementById('overdueCount').textContent = data.pending_invoices_count || '0';
+            })
+            .catch(err => console.error('Error loading summary:', err));
+
+        // Fetch recent payments
+        fetch('/api/payments', { headers })
+            .then(res => res.json())
+            .then(data => {
+                let html = '<ul class="list-group list-group-flush">';
+                if (data.length === 0) {
+                    html = '<p class="text-muted">No recent payments.</p>';
+                } else {
+                    data.slice(0, 5).forEach(p => {
+                        html += `<li class="list-group-item d-flex justify-content-between align-items-center">
+                            ${p.invoice_id ? 'Invoice #' + p.invoice_id : 'Payment'} - ${p.payment_date}
+                            <span class="badge bg-success">${p.amount_paid}</span>
+                        </li>`;
+                    });
+                    html += '</ul>';
+                }
+                document.getElementById('recentPayments').innerHTML = html;
+            })
+            .catch(err => {
+                document.getElementById('recentPayments').innerHTML = '<p class="text-danger">Failed to load.</p>';
+            });
+
+        // Fetch recent expenses
+        fetch('/api/expenses', { headers })
+            .then(res => res.json())
+            .then(data => {
+                let html = '<ul class="list-group list-group-flush">';
+                if (data.length === 0) {
+                    html = '<p class="text-muted">No recent expenses.</p>';
+                } else {
+                    data.slice(0, 5).forEach(e => {
+                        html += `<li class="list-group-item d-flex justify-content-between align-items-center">
+                            ${e.description} - ${e.date}
+                            <span class="badge bg-warning">${e.amount}</span>
+                        </li>`;
+                    });
+                    html += '</ul>';
+                }
+                document.getElementById('recentExpenses').innerHTML = html;
+            })
+            .catch(err => {
+                document.getElementById('recentExpenses').innerHTML = '<p class="text-danger">Failed to load.</p>';
+            });
+
+        // Fetch overdue invoices
+        fetch('/api/defaulters', { headers })
+            .then(res => res.json())
+            .then(data => {
+                let html = '<ul class="list-group list-group-flush">';
+                if (data.length === 0) {
+                    html = '<p class="text-muted">No overdue invoices.</p>';
+                } else {
+                    data.slice(0, 5).forEach(d => {
+                        html += `<li class="list-group-item d-flex justify-content-between align-items-center">
+                            ${d.student_name} - ${d.days_overdue} days overdue
+                            <span class="badge bg-danger">${d.amount}</span>
+                        </li>`;
+                    });
+                    html += '</ul>';
+                }
+                document.getElementById('overdueInvoices').innerHTML = html;
+            })
+            .catch(err => {
+                document.getElementById('overdueInvoices').innerHTML = '<p class="text-danger">Failed to load.</p>';
+            });
+
+        // Chart.js example (mock data; replace with real monthly data)
+        const ctx = document.getElementById('financeChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [
+                    {
+                        label: 'Income',
+                        data: [12000, 15000, 18000, 14000, 17000, 19000],
+                        backgroundColor: 'rgba(40, 167, 69, 0.7)',
+                    },
+                    {
+                        label: 'Expenses',
+                        data: [8000, 9000, 10000, 9500, 11000, 12000],
+                        backgroundColor: 'rgba(220, 53, 69, 0.7)',
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    });
+    </script>
+
+    {% else %}
+        <!-- For other roles, show the existing quick access cards -->
+        <div class="row">
+            {% include 'dashboard_cards.html' %}
+        </div>
+    {% endif %}
+
+
+</div>
+{% endblock %}

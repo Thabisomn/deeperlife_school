@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Mark Attendance - {{ class_obj.name }}{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-calendar-check"></i>
+    <span>Mark Attendance: {{ class_obj.name }}</span>
+</div>
+
+<form method="POST">
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <label for="date" class="form-label">Date</label>
+            <input type="date" class="form-control" id="date" name="date" value="{{ today }}" required>
+        </div>
+    </div>
+
+    <table class="table table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Student</th>
+                <th>Status</th>
+                <th>Remarks</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td>{{ student.full_name }}</td>
+                <td>
+                    <select class="form-select" name="status_{{ student.id }}">
+                        <option value="present" {% if existing[student.id] and existing[student.id].status == 'present' %}selected{% endif %}>Present</option>
+                        <option value="absent" {% if existing[student.id] and existing[student.id].status == 'absent' %}selected{% endif %}>Absent</option>
+                        <option value="late" {% if existing[student.id] and existing[student.id].status == 'late' %}selected{% endif %}>Late</option>
+                        <option value="excused" {% if existing[student.id] and existing[student.id].status == 'excused' %}selected{% endif %}>Excused</option>
+                    </select>
+                </td>
+                <td>
+                    <input type="text" class="form-control" name="remarks_{{ student.id }}" value="{{ existing[student.id].remarks if existing[student.id] else '' }}">
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <button type="submit" class="btn btn-primary">Save Attendance</button>
+    <a href="/attendance" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

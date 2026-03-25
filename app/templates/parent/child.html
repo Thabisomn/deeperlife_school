@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ student.full_name }} Details{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-child"></i>
+    <span>{{ student.full_name }}</span>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">Student Info</div>
+            <div class="card-body">
+                <p><strong>Class:</strong> {{ student.class_name or 'Not assigned' }}</p>
+                <p><strong>Enrollment Date:</strong> {{ student.enrollment_date }}</p>
+                <p><strong>Guardian:</strong> {{ student.guardian_name or 'N/A' }} ({{ student.guardian_phone or 'N/A' }})</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">Quick Actions</div>
+            <div class="card-body">
+                <a href="/student/grades?student_id={{ student.id }}" class="btn btn-outline-primary w-100 mb-2">View Grades</a>
+                <a href="/student/attendance?student_id={{ student.id }}" class="btn btn-outline-success w-100 mb-2">Attendance</a>
+                <a href="/student/notices?target=parents" class="btn btn-outline-info w-100">Notices</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-2">
+    <div class="col-12 col-lg-6">
+        <div class="card">
+            <div class="card-header">Recent Grades</div>
+            <div class="card-body">
+                {% if grades %}
+                <div class="list-group">
+                    {% for grade in grades[:5] %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ grade.assessment_name }}
+                        <span class="badge bg-info">{{ grade.score }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                <a href="/student/grades?student_id={{ student.id }}" class="btn btn-sm btn-outline-primary mt-2">View All</a>
+                {% else %}
+                <p class="text-muted">No grades recorded.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="card">
+            <div class="card-header">Attendance Summary</div>
+            <div class="card-body">
+                {% if attendance and attendance.summary %}
+                <p>Present: {{ attendance.summary.present }}</p>
+                <p>Absent: {{ attendance.summary.absent }}</p>
+                <p>Late: {{ attendance.summary.late }}</p>
+                <p>Overall: {{ attendance.summary.attendance_percentage }}%</p>
+                {% else %}
+                <p class="text-muted">No attendance records.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

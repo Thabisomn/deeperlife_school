@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ notice.title }}{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="fw-bold notice-title">{{ notice.title }}</h2>
+        <p class="mb-0">
+            Category: <span class="badge bg-info">{{ notice.category_name or 'General' }}</span>
+            | Posted by {{ notice.posted_by_name }} on {{ notice.posted_date[:10] }}
+            {% if notice.expiry_date %}
+            | Expires: {{ notice.expiry_date }}
+            {% endif %}
+        </p>
+    </div>
+    <div class="card-body">
+        <p class="card-text">{{ notice.content|replace('\n', '<br>')|safe }}</p>
+    </div>
+    <div class="card-footer">
+        <div class="btn-group" role="group">
+            <a href="/notices" class="btn btn-secondary">Back to List</a>
+            {% if session.user_role in ['admin', 'principal', 'proprietor'] or session.user_id == notice.posted_by %}
+            <a href="/notices/{{ notice.id }}/edit" class="btn btn-warning">Edit</a>
+            <form action="/notices/{{ notice.id }}/delete" method="post" class="d-inline">
+                <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

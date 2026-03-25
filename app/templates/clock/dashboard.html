@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Attendance Dashboard{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-clock"></i>
+    <span>Attendance Dashboard</span>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">Your Status</div>
+            <div class="card-body">
+                {% if status.is_clocked_in %}
+                    <button onclick="clockOut()" class="btn btn-warning">Clock Out</button>
+                {% else %}
+                    <button onclick="clockIn()" class="btn btn-success">Clock In</button>
+                {% endif %}
+                <a href="/attendance/my-records" class="btn btn-info mt-2">View My Records</a>
+            </div>
+        </div>
+    </div>
+    {% if session.user_role in ['admin', 'principal', 'proprietor'] %}
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">Currently Clocked In</div>
+            <div class="card-body">
+                {% if clocked_in %}
+                    <ul class="list-group">
+                        {% for staff in clocked_in %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ staff.staff_name }}
+                            <span>Since {{ staff.clock_in[:16] }}</span>
+                            <form action="/attendance/clock-out/{{ staff.staff_id }}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Force clock out?')">Force Out</button>
+                            </form>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No staff currently clocked in.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+<script>
+function clockIn() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(position => {
+            fetch('/attendance/clock-in', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    lat: position.coords.latitude,
+                    lng: position.coords.longitude
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    response.json().then(data => {
+                        alert(data.error || 'Clock in failed');
+                    }).catch(() => {
+                        alert('Clock in failed (server error)');
+                    });
+                }
+            })
+            .catch(error => {
+                alert('Network error: ' + error);
+            });
+        }, error => {
+            alert('Location access required to clock in. Please enable location services.');
+        });
+    } else {
+        alert('Geolocation not supported.');
+    }
+}
+
+function clockOut() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(position => {
+            fetch('/attendance/clock-out', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    lat: position.coords.latitude,
+                    lng: position.coords.longitude
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    response.json().then(data => {
+                        alert(data.error || 'Clock out failed');
+                    }).catch(() => {
+                        alert('Clock out failed (server error)');
+                    });
+                }
+            })
+            .catch(error => {
+                alert('Network error: ' + error);
+            });
+        }, error => {
+            alert('Location access required to clock out. Please enable location services.');
+        });
+    } else {
+        alert('Geolocation not supported.');
+    }
+}
+</script>
+
+</div>
+{% endblock %}

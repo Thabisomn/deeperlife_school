@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}AI Student Analysis{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-brain"></i>
+    <span>AI Student Analysis</span>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form id="analysisForm" method="get" action="{{ url_for('student_analysis.analyze') }}">
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label for="student_query" class="form-label">Student ID or Name</label>
+                    <input type="text" class="form-control" id="student_query" name="q" placeholder="Enter student ID or name" required>
+                </div>
+                <div class="col-md-4 align-self-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-chart-line"></i> Analyze
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="result" style="display: none;">
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 id="student-name" class="mb-0"></h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card mb-3">
+                        <div class="card-header bg-light section-header">
+                            <i class="fas fa-chart-simple"></i> Key Metrics
+                        </div>
+                        <div class="card-body" id="metrics-content">
+                            <div class="text-center text-muted">Enter a student ID or name to see analysis.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card mb-3">
+                        <div class="card-header bg-light section-header">
+                            <i class="fas fa-file-alt"></i> AI Analysis
+                        </div>
+                        <div class="card-body" id="analysis-text"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header bg-light section-header">
+                            <i class="fas fa-lightbulb"></i> Recommendations
+                        </div>
+                        <div class="card-body" id="recommendations"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('analysisForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const query = document.getElementById('student_query').value;
+    if (!query) return;
+
+    // Show result card and set loading state
+    const resultDiv = document.getElementById('result');
+    resultDiv.style.display = 'block';
+    document.getElementById('student-name').textContent = 'Loading...';
+    document.getElementById('metrics-content').innerHTML = '<div class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div><p>Analyzing student data...</p></div>';
+    document.getElementById('analysis-text').innerHTML = '';
+    document.getElementById('recommendations').innerHTML = '';
+
+    // Try to interpret as ID or name
+    let url = '/api/ai/analyze/';
+    if (isNaN(query)) {
+        // Search by name via API
+        fetch('/api/students?search=' + encodeURIComponent(query), {
+            headers: { 'Authorization': 'Bearer {{ session.access_token }}' }
+        })
+        .then(res => res.json())
+        .then(students => {
+            if (students.length === 0) {
+                throw new Error('No student found with that name.');
+            }
+            const student = students[0];
+            loadAnalysis(student.id);
+        })
+        .catch(err => {
+            showError(err.message);
+        });
+    } else {
+        loadAnalysis(parseInt(query));
+    }
+});
+
+function loadAnalysis(studentId) {
+    fetch('/api/ai/analyze/' + studentId, {
+        headers: { 'Authorization': 'Bearer {{ session.access_token }}' }
+    })
+    .then(res => {
+        if (!res.ok) throw new Error('Analysis failed');
+        return res.json();
+    })
+    .then(data => {
+        displayAnalysis(data);
+    })
+    .catch(err => {
+        showError(err.message);
+    });
+}
+
+function showError(message) {
+    document.getElementById('student-name').textContent = 'Error';
+    document.getElementById('metrics-content').innerHTML = `<div class="alert alert-danger">${message}</div>`;
+    document.getElementById('analysis-text').innerHTML = '';
+    document.getElementById('recommendations').innerHTML = '';
+}
+
+function formatText(text) {
+    // Convert **bold** to <strong>bold</strong>
+    let formatted = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    // Convert bullet points (lines starting with "- ") to <li>
+    const lines = formatted.split('\n');
+    let inList = false;
+    let html = '';
+    for (let i = 0; i < lines.length; i++) {
+        let line = lines[i];
+        if (line.trim().startsWith('- ')) {
+            if (!inList) {
+                html += '<ul class="mb-2">';
+                inList = true;
+            }
+            html += `<li>${line.replace(/^- /, '').trim()}</li>`;
+        } else {
+            if (inList) {
+                html += '</ul>';
+                inList = false;
+            }
+            if (line.trim()) {
+                html += `<p>${line}</p>`;
+            }
+        }
+    }
+    if (inList) html += '</ul>';
+    return html;
+}
+
+function displayAnalysis(data) {
+    // Build metrics content
+    let metricsHtml = '';
+    if (data.metrics.avg_grade) {
+        const gradeClass = data.metrics.avg_grade >= 70 ? 'text-success' : (data.metrics.avg_grade >= 50 ? 'text-warning' : 'text-danger');
+        metricsHtml += `<p><strong>Average Grade:</strong> <span class="${gradeClass}">${data.metrics.avg_grade.toFixed(1)}%</span></p>`;
+    }
+    if (data.metrics.attendance_rate) {
+        const attendanceClass = data.metrics.attendance_rate >= 85 ? 'text-success' : (data.metrics.attendance_rate >= 70 ? 'text-warning' : 'text-danger');
+        metricsHtml += `<p><strong>Attendance Rate:</strong> <span class="${attendanceClass}">${data.metrics.attendance_rate.toFixed(1)}%</span></p>`;
+    }
+    if (data.metrics.risk_score !== null) {
+        let riskClass = 'text-success';
+        if (data.metrics.risk_level === 'Medium') riskClass = 'text-warning';
+        else if (data.metrics.risk_level === 'High') riskClass = 'text-danger';
+        metricsHtml += `<p><strong>Risk Score:</strong> <span class="${riskClass}">${data.metrics.risk_score.toFixed(2)} (${data.metrics.risk_level})</span></p>`;
+        // Simple progress bar for risk
+        const riskPercent = data.metrics.risk_score * 100;
+        metricsHtml += `
+            <div class="progress mb-2" style="height: 8px;">
+                <div class="progress-bar ${riskClass}" role="progressbar" style="width: ${riskPercent}%;" aria-valuenow="${riskPercent}" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+        `;
+    }
+
+    // Extract analysis parts (split by **Recommendations**:)
+    const analysisText = data.analysis;
+    let recommendations = '';
+    let mainAnalysis = analysisText;
+    if (analysisText.includes('**Recommendations**')) {
+        const parts = analysisText.split('**Recommendations**');
+        mainAnalysis = parts[0];
+        recommendations = parts[1] ? parts[1].trim() : '';
+    }
+
+    document.getElementById('student-name').textContent = data.student.name + ' – ' + (data.student.class || 'No class');
+    document.getElementById('metrics-content').innerHTML = metricsHtml;
+    document.getElementById('analysis-text').innerHTML = formatText(mainAnalysis);
+    document.getElementById('recommendations').innerHTML = formatText(recommendations);
+}
+</script>
+
+<style>
+    .progress-bar.text-success {
+        background-color: #28a745;
+    }
+    .progress-bar.text-warning {
+        background-color: #ffc107;
+    }
+    .progress-bar.text-danger {
+        background-color: #dc3545;
+    }
+    .section-header {
+        color: var(--navy);
+        font-weight: 600;
+    }
+    #student-name {
+        color: var(--light-green);
+    }
+    #recommendations ul, #analysis-text ul {
+        padding-left: 1.5rem;
+    }
+    #recommendations li, #analysis-text li {
+        margin-bottom: 0.25rem;
+    }
+</style>
+{% endblock %}

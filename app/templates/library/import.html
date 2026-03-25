@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Import Books{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-upload"></i>
+    <span>Import Books from CSV</span>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <p>Upload a CSV file with the following columns (headers):</p>
+        <ul>
+            <li><strong>title</strong> (required)</li>
+            <li>author</li>
+            <li>isbn</li>
+            <li>publisher</li>
+            <li>year</li>
+            <li>edition</li>
+            <li>description</li>
+            <li>quantity (default 1)</li>
+            <li>cover (image URL)</li>
+            <li>subject_name (must match an existing subject)</li>
+            <li>class_name (must match an existing class)</li>
+        </ul>
+        <p>You can download a <a href="/static/sample_books.csv">sample CSV</a> to use as a template.</p>
+        <form method="POST" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="csv_file" class="form-label">CSV File</label>
+                <input class="form-control" type="file" id="csv_file" name="csv_file" accept=".csv" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Import</button>
+            <a href="/library/admin" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

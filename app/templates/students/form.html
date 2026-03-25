@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas {% if 'Add' in title %}fa-user-plus{% else %}fa-user-edit{% endif %}"></i>
+    <span>{{ title }}</span>
+</div>
+
+<form method="POST" action="{{ action }}">
+    <div class="mb-3">
+        <label for="first_name" class="form-label">First Name *</label>
+        <input type="text" class="form-control" id="first_name" name="first_name" value="{{ student.first_name or '' }}" required>
+    </div>
+    <div class="mb-3">
+        <label for="last_name" class="form-label">Last Name *</label>
+        <input type="text" class="form-control" id="last_name" name="last_name" value="{{ student.last_name or '' }}" required>
+    </div>
+    <div class="mb-3">
+        <label for="date_of_birth" class="form-label">Date of Birth</label>
+        <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" value="{{ student.date_of_birth or '' }}">
+    </div>
+    <div class="mb-3">
+        <label for="address" class="form-label">Address</label>
+        <textarea class="form-control" id="address" name="address" rows="2">{{ student.address or '' }}</textarea>
+    </div>
+    <div class="mb-3">
+        <label for="guardian_name" class="form-label">Guardian Name</label>
+        <input type="text" class="form-control" id="guardian_name" name="guardian_name" value="{{ student.guardian_name or '' }}">
+    </div>
+    <div class="mb-3">
+        <label for="guardian_phone" class="form-label">Guardian Phone</label>
+        <input type="text" class="form-control" id="guardian_phone" name="guardian_phone" value="{{ student.guardian_phone or '' }}">
+    </div>
+    <div class="mb-3">
+        <label for="enrollment_date" class="form-label">Enrollment Date *</label>
+        <input type="date" class="form-control" id="enrollment_date" name="enrollment_date" value="{{ student.enrollment_date or '' }}" required>
+    </div>
+    <div class="mb-3">
+        <label for="class_id" class="form-label">Class</label>
+        <select class="form-control" id="class_id" name="class_id">
+            <option value="">-- Select Class --</option>
+            {% for class in classes %}
+            <option value="{{ class.id }}" {% if student.class_id == class.id %}selected{% endif %}>{{ class.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- Existing fields above -->
+
+    <hr>
+    <h4>Background Information (for early warning)</h4>
+
+    <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input" id="is_orphan" name="is_orphan" {% if student.is_orphan %}checked{% endif %}>
+        <label class="form-check-label" for="is_orphan">Orphan</label>
+    </div>
+
+    <div class="mb-3">
+        <label for="disability" class="form-label">Disability (if any)</label>
+        <select class="form-control" id="disability" name="disability">
+            <option value="">None</option>
+            <option value="visual" {% if student.disability == 'visual' %}selected{% endif %}>Visual impairment</option>
+            <option value="hearing" {% if student.disability == 'hearing' %}selected{% endif %}>Hearing impairment</option>
+            <option value="physical" {% if student.disability == 'physical' %}selected{% endif %}>Physical disability</option>
+            <option value="intellectual" {% if student.disability == 'intellectual' %}selected{% endif %}>Intellectual disability</option>
+            <option value="other" {% if student.disability == 'other' %}selected{% endif %}>Other</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label for="medical_conditions" class="form-label">Medical Conditions</label>
+        <textarea class="form-control" id="medical_conditions" name="medical_conditions" rows="2">{{ student.medical_conditions or '' }}</textarea>
+    </div>
+
+    <div class="mb-3">
+        <label for="socioeconomic_status" class="form-label">Socio‑economic Status</label>
+        <select class="form-control" id="socioeconomic_status" name="socioeconomic_status">
+            <option value="">-- Select --</option>
+            <option value="low" {% if student.socioeconomic_status == 'low' %}selected{% endif %}>Low</option>
+            <option value="medium" {% if student.socioeconomic_status == 'medium' %}selected{% endif %}>Medium</option>
+            <option value="high" {% if student.socioeconomic_status == 'high' %}selected{% endif %}>High</option>
+        </select>
+    </div>
+
+    <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input" id="special_education_needs" name="special_education_needs" {% if student.special_education_needs %}checked{% endif %}>
+        <label class="form-check-label" for="special_education_needs">Special Education Needs</label>
+    </div>
+
+    <div class="mb-3">
+        <label for="notes" class="form-label">Additional Notes</label>
+        <textarea class="form-control" id="notes" name="notes" rows="3">{{ student.notes or '' }}</textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a href="/students" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

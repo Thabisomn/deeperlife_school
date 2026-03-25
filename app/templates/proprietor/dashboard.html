@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block title %}Proprietor Dashboard{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-chart-line"></i>
+    <span>Owner's Strategic Dashboard</span>
+</div>
+
+<!-- Stats Cards (same as before) -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary shadow h-100">
+            <div class="card-body">
+                <h5 class="card-title">Total Students</h5>
+                <p class="card-text display-6">{{ total_students }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success shadow h-100">
+            <div class="card-body">
+                <h5 class="card-title">Total Staff</h5>
+                <p class="card-text display-6">{{ total_staff }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info shadow h-100">
+            <div class="card-body">
+                <h5 class="card-title">Net Income</h5>
+                <p class="card-text display-6">{{ "%.2f"|format(net_income) }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning shadow h-100">
+            <div class="card-body">
+                <h5 class="card-title">Pending Fees</h5>
+                <p class="card-text display-6">{{ "%.2f"|format(pending_fees) }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs for trends -->
+<ul class="nav nav-tabs mb-3" id="trendsTab" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="monthly-tab" data-bs-toggle="tab" data-bs-target="#monthly" type="button" role="tab">Monthly Trends</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="yoy-tab" data-bs-toggle="tab" data-bs-target="#yoy" type="button" role="tab">Year‑over‑Year</button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <!-- Monthly Trends Chart -->
+    <div class="tab-pane fade show active" id="monthly" role="tabpanel">
+        <div class="card shadow">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Last 12 Months – Payments, Expenses & Net Income</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="monthlyChart" style="height: 300px;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Year‑over‑Year Summary -->
+    <div class="tab-pane fade" id="yoy" role="tabpanel">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card shadow h-100">
+                    <div class="card-body text-center">
+                        <h5>Payments</h5>
+                        <p class="display-6" id="paymentsCurrent">-</p>
+                        <p class="text-muted" id="paymentsChange"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow h-100">
+                    <div class="card-body text-center">
+                        <h5>Expenses</h5>
+                        <p class="display-6" id="expensesCurrent">-</p>
+                        <p class="text-muted" id="expensesChange"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow h-100">
+                    <div class="card-body text-center">
+                        <h5>Enrollments</h5>
+                        <p class="display-6" id="enrollmentsCurrent">-</p>
+                        <p class="text-muted" id="enrollmentsChange"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Links (same as before) -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Quick Access</h5>
+            </div>
+            <div class="card-body">
+                <a href="/students" class="btn btn-outline-primary me-2 mb-2">Students</a>
+                <a href="/staff" class="btn btn-outline-success me-2 mb-2">Staff</a>
+                <a href="/invoices" class="btn btn-outline-info me-2 mb-2">Invoices</a>
+                <a href="/finance/summary" class="btn btn-outline-warning me-2 mb-2">Full Finance</a>
+                <a href="/early-warning" class="btn btn-outline-danger me-2 mb-2">Early Warning</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const headers = { 'Authorization': 'Bearer {{ session.access_token }}' };
+
+    // Fetch trends data
+    fetch('/api/proprietor/trends', { headers })
+        .then(res => res.json())
+        .then(data => {
+            // Build monthly chart
+            const ctx = document.getElementById('monthlyChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.map(d => d.month),
+                    datasets: [
+                        {
+                            label: 'Payments',
+                            data: data.map(d => d.payments),
+                            borderColor: 'rgba(40, 167, 69, 1)',
+                            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                            tension: 0.1
+                        },
+                        {
+                            label: 'Expenses',
+                            data: data.map(d => d.expenses),
+                            borderColor: 'rgba(220, 53, 69, 1)',
+                            backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                            tension: 0.1
+                        },
+                        {
+                            label: 'Net Income',
+                            data: data.map(d => d.net),
+                            borderColor: 'rgba(23, 162, 184, 1)',
+                            backgroundColor: 'rgba(23, 162, 184, 0.1)',
+                            tension: 0.1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+
+            // Year‑over‑Year totals (last 12 months vs previous 12 months)
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const lastYear = currentYear - 1;
+
+            // Sum current year (data from last 12 months) – we already have data array
+            // For simplicity, we'll use the last 12 months from the API as current period
+            const currentPeriod = data; // last 12 months
+            const paymentsCurrent = currentPeriod.reduce((sum, d) => sum + d.payments, 0);
+            const expensesCurrent = currentPeriod.reduce((sum, d) => sum + d.expenses, 0);
+            const enrollmentsCurrent = currentPeriod.reduce((sum, d) => sum + d.enrollments, 0);
+
+            // We need previous 12 months data – could fetch a second dataset or assume we don't have it.
+            // For demo, we'll use static numbers or calculate from data if available.
+            // Here we'll just display current and show placeholder for change.
+            document.getElementById('paymentsCurrent').innerText = paymentsCurrent.toFixed(0);
+            document.getElementById('expensesCurrent').innerText = expensesCurrent.toFixed(0);
+            document.getElementById('enrollmentsCurrent').innerText = enrollmentsCurrent;
+
+            // Optionally, you could add another API call for previous year.
+            // For now, we'll set change text to "N/A".
+            document.getElementById('paymentsChange').innerText = 'Change: N/A';
+            document.getElementById('expensesChange').innerText = 'Change: N/A';
+            document.getElementById('enrollmentsChange').innerText = 'Change: N/A';
+        })
+        .catch(err => console.error('Error loading trends:', err));
+});
+</script>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Financial Summary{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-chart-pie"></i>
+    <span>Financial Summary</span>
+</div>
+
+<!-- Existing summary cards -->
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Total Payments</h5>
+                <p class="card-text display-6">{{ summary.total_payments }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Total Expenses</h5>
+                <p class="card-text display-6">{{ summary.total_expenses }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title">Net Income</h5>
+                <p class="card-text display-6">{{ summary.net_income }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header">Outstanding Invoices</div>
+            <div class="card-body">
+                <p>Total: {{ summary.outstanding_invoices_total }}</p>
+                <p>Pending count: {{ summary.pending_invoices_count }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header">Period</div>
+            <div class="card-body">
+                <p>Start: {{ summary.period.start_date or 'N/A' }}</p>
+                <p>End: {{ summary.period.end_date or 'N/A' }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- New insights section -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <i class="fas fa-chart-line"></i> AI Financial Insights
+            </div>
+            <div class="card-body" id="insights-content">
+                <div class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading insights...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('/api/insights', {
+        headers: { 'Authorization': 'Bearer {{ session.access_token }}' }
+    })
+    .then(response => response.json())
+    .then(data => {
+        let html = `
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>Monthly Comparison</h6>
+                    <table class="table table-sm">
+                        <tr>
+                            <th></th>
+                            <th>Current Month</th>
+                            <th>Last Month</th>
+                            <th>Change</th>
+                        </tr>
+                        <tr>
+                            <td>Payments</td>
+                            <td>${data.current_month.payments}</td>
+                            <td>${data.last_month.payments}</td>
+                            <td class="${data.changes.payments_pct >= 0 ? 'text-success' : 'text-danger'}">
+                                ${data.changes.payments_pct}%
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Expenses</td>
+                            <td>${data.current_month.expenses}</td>
+                            <td>${data.last_month.expenses}</td>
+                            <td class="${data.changes.expenses_pct <= 0 ? 'text-success' : 'text-danger'}">
+                                ${data.changes.expenses_pct}%
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <h6>Alerts</h6>
+                    <ul class="list-group">
+                        ${data.overdue.count > 0 ? 
+                            `<li class="list-group-item list-group-item-danger">
+                                <i class="fas fa-exclamation-triangle"></i> 
+                                ${data.overdue.count} overdue invoices totaling ${data.overdue.amount}
+                            </li>` : ''}
+                        ${data.upcoming.count > 0 ? 
+                            `<li class="list-group-item list-group-item-warning">
+                                <i class="fas fa-clock"></i> 
+                                ${data.upcoming.count} invoices due in next 7 days (${data.upcoming.amount})
+                            </li>` : ''}
+                        ${data.anomalies.high_expenses ? 
+                            `<li class="list-group-item list-group-item-warning">
+                                <i class="fas fa-chart-line"></i> 
+                                This month's expenses are unusually high compared to average.
+                            </li>` : ''}
+                        ${data.overdue.count === 0 && data.upcoming.count === 0 && !data.anomalies.high_expenses ?
+                            `<li class="list-group-item list-group-item-success">
+                                <i class="fas fa-check-circle"></i> No anomalies detected.
+                            </li>` : ''}
+                    </ul>
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-12">
+                    <h6>Top Expense Categories This Month</h6>
+                    <ul class="list-inline">
+                        ${data.top_categories.map(cat => 
+                            `<li class="list-inline-item badge bg-secondary">${cat.category}: ${cat.total}</li>`
+                        ).join(' ')}
+                        ${data.top_categories.length === 0 ? '<span>No expenses this month.</span>' : ''}
+                    </ul>
+                </div>
+            </div>
+        `;
+        document.getElementById('insights-content').innerHTML = html;
+    })
+    .catch(error => {
+        document.getElementById('insights-content').innerHTML = `
+            <div class="alert alert-danger">Failed to load insights.</div>
+        `;
+        console.error(error);
+    });
+});
+</script>
+{% endblock %}

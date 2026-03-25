@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-book-open"></i>
+    <span>{{ book.title }}</span>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        {% if book.cover %}
+        <img src="{{ book.cover }}" class="img-fluid rounded shadow" alt="{{ book.title }}">
+        {% else %}
+        <div class="bg-light d-flex align-items-center justify-content-center rounded shadow" style="height: 300px;">
+            <i class="fas fa-book fa-5x text-secondary"></i>
+        </div>
+        {% endif %}
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr><th>Author</th><td>{{ book.author or 'N/A' }}</td></tr>
+                    <tr><th>ISBN</th><td>{{ book.isbn or 'N/A' }}</td></tr>
+                    <tr><th>Publisher</th><td>{{ book.publisher or 'N/A' }}</td></tr>
+                    <tr><th>Year</th><td>{{ book.year or 'N/A' }}</td></tr>
+                    <tr><th>Edition</th><td>{{ book.edition or 'N/A' }}</td></tr>
+                    <tr><th>Subject</th><td>{{ book.subject_name or 'General' }}</td></tr>
+                    <tr><th>Class</th><td>{{ book.class_name or 'All' }}</td></tr>
+                    <tr><th>Copies Available</th><td>{{ book.quantity }}</td></tr>
+                    <tr><th>Description</th><td>{{ book.description or 'No description available.' }}</td></tr>
+                </table>
+                <a href="/library" class="btn btn-secondary">Back to Catalog</a>
+                {% if session.user_role in ['admin', 'principal', 'proprietor'] %}
+                <a href="/library/edit/{{ book.id }}" class="btn btn-warning">Edit</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

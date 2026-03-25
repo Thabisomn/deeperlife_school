@@ -1,0 +1,417 @@
+/* ===== Custom Color Scheme ===== */
+:root {
+  --navy: #1a2b4c;
+  --navy-light: #2c3e6e;
+  --light-green: #d4edda;
+  --white: #ffffff;
+  --gray-light: #f8f9fc;
+  --gray: #6c757d;
+  --success: #28a745;
+  --danger: #dc3545;
+  --warning: #ffc107;
+  --info: #17a2b8;
+}
+
+/* ===== Base ===== */
+body {
+  font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--gray-light);
+  color: #333;
+  line-height: 1.5;
+}
+
+/* Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+/* ===== Typography ===== */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  color: var(--navy);
+}
+h1 { font-size: 2.5rem; }
+h2 { font-size: 2rem; }
+h3 { font-size: 1.75rem; }
+h4 { font-size: 1.5rem; }
+h5 { font-size: 1.25rem; }
+h6 { font-size: 1rem; }
+
+/* ===== Navbar ===== */
+.navbar.bg-primary {
+  background-color: var(--navy) !important;
+  border-bottom: 3px solid var(--light-green);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.navbar-dark .navbar-nav .nav-link {
+  color: rgba(255,255,255,0.85);
+  transition: color 0.2s, border-bottom 0.2s;
+  padding: 0.5rem 1rem;
+}
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link:focus {
+  color: var(--light-green);
+}
+.navbar-dark .navbar-nav .nav-link.active {
+  color: var(--light-green);
+  border-bottom: 2px solid var(--light-green);
+}
+.navbar-brand {
+  font-weight: 600;
+  font-size: 1.5rem;
+  letter-spacing: 0.5px;
+}
+.navbar-toggler {
+  border: none;
+  outline: none;
+}
+.dropdown-menu {
+  border: none;
+  box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+  border-radius: 8px;
+  margin-top: 0.5rem;
+}
+.dropdown-item {
+  transition: background 0.2s;
+}
+.dropdown-item:hover {
+  background-color: var(--light-green);
+  color: var(--navy);
+}
+
+/* ===== Cards ===== */
+.card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+  transition: transform 0.2s, box-shadow 0.2s;
+  margin-bottom: 1.5rem;
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+}
+.card-header {
+  background-color: var(--navy);
+  color: var(--white);
+  border-radius: 12px 12px 0 0 !important;
+  padding: 1rem 1.25rem;
+  font-weight: 500;
+  border-bottom: 2px solid var(--light-green);
+}
+.card-header.bg-info {
+  background-color: var(--light-green) !important;
+  color: var(--navy);
+}
+.card-body {
+  padding: 1.25rem;
+}
+.card-footer {
+  background-color: transparent;
+  border-top: 1px solid #eee;
+  padding: 1rem 1.25rem;
+}
+
+/* ===== Buttons ===== */
+.btn {
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+.btn-primary {
+  background-color: var(--navy);
+  border-color: var(--navy);
+}
+.btn-primary:hover {
+  background-color: var(--navy-light);
+  border-color: var(--navy-light);
+  transform: translateY(-1px);
+}
+.btn-success {
+  background-color: var(--success);
+  border-color: var(--success);
+}
+.btn-success:hover {
+  background-color: #218838;
+  transform: translateY(-1px);
+}
+.btn-warning {
+  background-color: var(--warning);
+  border-color: var(--warning);
+  color: #333;
+}
+.btn-outline-primary {
+  color: var(--navy);
+  border-color: var(--navy);
+}
+.btn-outline-primary:hover {
+  background-color: var(--navy);
+  border-color: var(--navy);
+  color: white;
+}
+.btn-sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+}
+
+/* ===== Tables ===== */
+.table {
+  margin-bottom: 0;
+}
+.table thead.table-dark {
+  background-color: var(--navy) !important;
+}
+.table-striped > tbody > tr:nth-of-type(odd) {
+  background-color: rgba(212, 237, 218, 0.3);
+}
+.table-hover tbody tr:hover {
+  background-color: rgba(212, 237, 218, 0.6);
+}
+@media (max-width: 768px) {
+  .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* ===== Forms ===== */
+.form-control, .form-select {
+  border-radius: 8px;
+  border: 1px solid #ced4da;
+  padding: 0.5rem 0.75rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 0.2rem rgba(26,43,76,0.25);
+}
+.form-label {
+  font-weight: 500;
+  color: var(--navy);
+  margin-bottom: 0.25rem;
+}
+
+/* ===== Alerts ===== */
+.alert {
+  border: none;
+  border-radius: 12px;
+  padding: 1rem;
+}
+.alert-success {
+  background-color: var(--light-green);
+  color: var(--navy);
+}
+.alert-danger {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+.alert-info {
+  background-color: #d1ecf1;
+  color: #0c5460;
+}
+.alert-warning {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+/* ===== Module Header ===== */
+.module-header {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+  color: white;
+  padding: 1rem 1.5rem;
+  border-radius: 50px 10px 50px 10px;
+  box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+  margin-bottom: 2rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.module-header:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+}
+.module-header i {
+  font-size: 2rem;
+  color: var(--light-green);
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+}
+
+/* ===== Dashboard Cards (Quick Access) ===== */
+.dashboard-card .card-title {
+  color: var(--navy);
+  font-weight: 600;
+}
+.dashboard-card {
+  border-left: 4px solid var(--light-green);
+}
+
+/* ===== Login Page ===== */
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+  padding: 1rem;
+}
+.login-card {
+  border: none;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  width: 100%;
+  max-width: 400px;
+}
+.login-card .card-header {
+  background-color: var(--navy);
+  color: var(--white);
+  text-align: center;
+  border-radius: 15px 15px 0 0 !important;
+  padding: 1.5rem;
+  border-bottom: 3px solid var(--light-green);
+}
+.login-card .card-header h4 {
+  margin: 0;
+  font-weight: 600;
+}
+.login-card .card-body {
+  padding: 2rem;
+  background-color: var(--white);
+}
+.login-card .btn-primary {
+  width: 100%;
+  padding: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  border-radius: 8px;
+}
+
+/* ===== Animations ===== */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+main.container {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* ===== Misc ===== */
+.badge.bg-info {
+  background-color: var(--light-green) !important;
+  color: var(--navy);
+  font-weight: 500;
+}
+
+/* ===== Enhanced Dropdown Menus ===== */
+.dropdown-menu {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    padding: 0.5rem 0;
+    margin-top: 0.5rem;
+    animation: dropdownFadeIn 0.2s ease-out;
+    transform-origin: top;
+}
+
+@keyframes dropdownFadeIn {
+    0% {
+        opacity: 0;
+        transform: scaleY(0.95);
+    }
+    100% {
+        opacity: 1;
+        transform: scaleY(1);
+    }
+}
+
+.dropdown-item {
+    padding: 0.5rem 1.5rem;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.dropdown-item i {
+    margin-right: 0.5rem;
+    width: 1.25rem;
+    text-align: center;
+    transition: transform 0.2s;
+}
+
+.dropdown-item:hover {
+    background-color: var(--light-green);
+    color: var(--navy);
+    padding-left: 2rem;
+}
+
+.dropdown-item:hover i {
+    transform: translateX(3px);
+}
+
+/* Dropdown divider */
+.dropdown-divider {
+    margin: 0.5rem 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* Dropdown header (if used) */
+.dropdown-header {
+    padding: 0.5rem 1.5rem;
+    font-weight: 600;
+    color: var(--navy);
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+}
+
+/* For dark navbar, dropdown items need light text on hover? Already handled */
+.navbar-dark .dropdown-menu {
+    background-color: #fff;
+}
+
+.navbar-dark .dropdown-item {
+    color: #333;
+}
+
+.navbar-dark .dropdown-item:hover {
+    background-color: var(--light-green);
+    color: var(--navy);
+}
+
+/* Scrolling Banner (only for school name) */
+.scrolling-banner {
+    background-color: var(--light-green);
+    color: var(--navy);
+    padding: 8px 0;
+    overflow: hidden;
+    white-space: nowrap;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    margin-bottom: 1rem;
+}
+.scrolling-text {
+    display: inline-block;
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding-left: 100%;
+    animation: scrollRightToLeft 20s linear infinite;
+}
+@keyframes scrollRightToLeft {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-100%);
+    }
+}
+
+/* Motto style */
+.motto {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--navy);
+    margin-bottom: 0;
+}

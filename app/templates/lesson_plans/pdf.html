@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Lesson Plan - {{ plan.topic }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2cm; }
+        h1 { color: #1a2b4c; }
+        .section { margin-bottom: 20px; }
+        .section-title { font-weight: bold; background-color: #d4edda; padding: 5px; }
+        .content { padding: 10px; border: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+    <h1>Lesson Plan</h1>
+    <div class="section">
+        <div class="section-title">Topic</div>
+        <div class="content">{{ plan.topic }}</div>
+    </div>
+    <div class="section">
+        <div class="section-title">Sub‑topic</div>
+        <div class="content">{{ plan.sub_topic or 'N/A' }}</div>
+    </div>
+    <div class="section">
+        <div class="section-title">Date</div>
+        <div class="content">{{ plan.date }}</div>
+    </div>
+    <div class="section">
+        <div class="section-title">Duration</div>
+        <div class="content">{{ plan.duration or 'N/A' }}</div>
+    </div>
+    <div class="section">
+        <div class="section-title">Objectives</div>
+        <div class="content">{{ plan.objectives|safe }}</div>
+    </div>
+    <div class="section">
+        <div class="section-title">Materials</div>
+        <div class="content">{{ plan.materials|safe }}</div>
+    </div>
+    <div class="section">
+        <div class="section-title">Teaching Steps</div>
+        <div class="content">{{ plan.teaching_steps|safe }}</div>
+    </div>
+    <div class="section">
+        <div class="section-title">Assessment</div>
+        <div class="content">{{ plan.assessment|safe }}</div>
+    </div>
+    <div class="section">
+        <div class="section-title">Reflection</div>
+        <div class="content">{{ plan.reflection|safe }}</div>
+    </div>
+</body>
+</html>

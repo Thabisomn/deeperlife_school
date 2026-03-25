@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}My Clock Records{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-history"></i>
+    <span>My Clock Records</span>
+</div>
+<table class="table table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Date</th>
+            <th>Clock In</th>
+            <th>Clock Out</th>
+            <th>Duration (hours)</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for record in records %}
+        <tr>
+            <td>{{ record.date }}</td>
+            <td>{{ record.clock_in[:16] }}</td>
+            <td>{{ record.clock_out[:16] if record.clock_out else '--' }}</td>
+            <td>{{ '%.2f'|format(record.duration) if record.duration else '--' }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="4" class="text-center">No records found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<a href="/attendance" class="btn btn-secondary">Back</a>
+{% endblock %}

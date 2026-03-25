@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ staff.full_name }}{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-id-badge"></i>
+    <span>{{ staff.full_name }}</span>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table">
+            <tr><th>ID</th><td>{{ staff.id }}</td></tr>
+            <tr><th>First Name</th><td>{{ staff.first_name }}</td></tr>
+            <tr><th>Last Name</th><td>{{ staff.last_name }}</td></tr>
+            <tr><th>Phone</th><td>{{ staff.phone or 'N/A' }}</td></tr>
+            <tr><th>Address</th><td>{{ staff.address or 'N/A' }}</td></tr>
+            <tr><th>Date Hired</th><td>{{ staff.date_hired }}</td></tr>
+            <tr><th>Salary</th><td>{{ staff.salary or 'N/A' }}</td></tr>
+            <tr><th>Linked User</th><td>{{ staff.email or 'Not linked' }} ({{ staff.role or '' }})</td></tr>
+        </table>
+        <a href="/staff/{{ staff.id }}/edit" class="btn btn-warning">Edit</a>
+        <a href="/staff" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+{% endblock %}

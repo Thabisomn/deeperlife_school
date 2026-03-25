@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Analytics Dashboard{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-chart-line"></i>
+    <span>Analytics Dashboard</span>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">Class Performance (Average Grade %)</div>
+            <div class="card-body">
+                <canvas id="performanceChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">Class Attendance Rate</div>
+            <div class="card-body">
+                <canvas id="attendanceChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">Risk Distribution</div>
+            <div class="card-body">
+                <canvas id="riskChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">Income vs Expenses (Last 6 Months)</div>
+            <div class="card-body">
+                <canvas id="financialChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const token = '{{ session.access_token }}';
+    const headers = { 'Authorization': `Bearer ${token}` };
+
+    // Performance chart
+    fetch('/api/analytics/performance', { headers })
+        .then(res => res.json())
+        .then(data => {
+            new Chart(document.getElementById('performanceChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Average Grade %',
+                        data: data.data,
+                        backgroundColor: '#1a2b4c'
+                    }]
+                }
+            });
+        });
+
+    // Attendance chart
+    fetch('/api/analytics/attendance', { headers })
+        .then(res => res.json())
+        .then(data => {
+            new Chart(document.getElementById('attendanceChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Attendance Rate %',
+                        data: data.data,
+                        backgroundColor: '#d4edda'
+                    }]
+                }
+            });
+        });
+
+    // Risk distribution
+    fetch('/api/analytics/risk-distribution', { headers })
+        .then(res => res.json())
+        .then(data => {
+            new Chart(document.getElementById('riskChart'), {
+                type: 'pie',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        data: data.data,
+                        backgroundColor: ['#28a745', '#ffc107', '#dc3545']
+                    }]
+                }
+            });
+        });
+
+    // Financial chart
+    fetch('/api/analytics/financial', { headers })
+        .then(res => res.json())
+        .then(data => {
+            new Chart(document.getElementById('financialChart'), {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        {
+                            label: 'Income',
+                            data: data.income,
+                            borderColor: '#28a745',
+                            fill: false
+                        },
+                        {
+                            label: 'Expenses',
+                            data: data.expenses,
+                            borderColor: '#dc3545',
+                            fill: false
+                        }
+                    ]
+                }
+            });
+        });
+});
+</script>
+{% endblock %}

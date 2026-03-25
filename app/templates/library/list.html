@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Library Catalog{% endblock %}
+{% block content %}
+<div class="alert alert-info alert-dismissible fade show" role="alert">
+    <i class="fas fa-code-branch me-2"></i>
+    <strong>Library Module Under Development</strong> – The full catalog of textbooks is being prepared and will be available soon. Thank you for your patience.
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+<div class="module-header">
+    <i class="fas fa-book"></i>
+    <span>Library Catalog</span>
+</div>
+
+<!-- Search and Filter Form -->
+<form method="GET" class="row g-3 mb-4">
+    <div class="col-md-4">
+        <label for="search" class="form-label">Search</label>
+        <input type="text" class="form-control" id="search" name="q" value="{{ search }}" placeholder="Title or author">
+    </div>
+    <div class="col-md-3">
+        <label for="subject_id" class="form-label">Subject</label>
+        <select class="form-select" id="subject_id" name="subject_id">
+            <option value="">All Subjects</option>
+            {% for subj in subjects %}
+            <option value="{{ subj.id }}" {% if selected_subject == subj.id %}selected{% endif %}>{{ subj.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label for="class_id" class="form-label">Class</label>
+        <select class="form-select" id="class_id" name="class_id">
+            <option value="">All Classes</option>
+            {% for cls in classes %}
+            <option value="{{ cls.id }}" {% if selected_class == cls.id %}selected{% endif %}>{{ cls.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2 align-self-end">
+        <button type="submit" class="btn btn-primary w-100">Filter</button>
+    </div>
+</form>
+
+<div class="row">
+    {% for book in books %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            {% if book.cover %}
+            <img src="{{ book.cover }}" class="card-img-top" alt="{{ book.title }}" style="height: 200px; object-fit: cover;">
+            {% else %}
+            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                <i class="fas fa-book fa-4x text-secondary"></i>
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ book.title }}</h5>
+                <p class="card-text text-muted">{{ book.author }}</p>
+                <p class="card-text small">
+                    <strong>Subject:</strong> {{ book.subject_name or 'General' }}<br>
+                    <strong>Class:</strong> {{ book.class_name or 'All' }}<br>
+                    <strong>Copies:</strong> {{ book.quantity }}
+                </p>
+                <a href="/library/book/{{ book.id }}" class="btn btn-sm btn-outline-primary">View Details</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <p class="text-center">No books found.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

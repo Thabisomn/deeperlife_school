@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Early Warning Dashboard{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-exclamation-triangle"></i>
+    <span>Early Warning – High Risk Students ({{ term }} {{ year }})</span>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Student</th>
+            <th>Risk Score</th>
+            <th>Factors</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in high_risk %}
+        <tr>
+            <td>{{ s.student_name }}</td>
+            <td>{{ "%.2f"|format(s.risk_score) }}</td>
+            <td>
+                <ul>
+                    {% if s.factors.average_grade %}
+                    <li>Avg Grade: {{ s.factors.average_grade }}%</li>
+                    {% endif %}
+                    {% if s.factors.attendance_rate %}
+                    <li>Attendance: {{ s.factors.attendance_rate }}%</li>
+                    {% endif %}
+                </ul>
+            </td>
+            <td>
+                <a href="/students/{{ s.student_id }}" class="btn btn-sm btn-info">View</a>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="4" class="text-center">No high‑risk students found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My Classes{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-chalkboard-teacher"></i>
+    <span>My Classes</span>
+</div>
+<div class="row">
+    {% for class in classes %}
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">{{ class.name }}</h5>
+                <p class="card-text">{{ class.academic_year }}</p>
+                <p class="card-text">Students: {{ class.student_count }}</p>
+                <a href="/attendance/teacher/mark/{{ class.id }}" class="btn btn-primary">Mark Attendance</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <p>No classes assigned.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

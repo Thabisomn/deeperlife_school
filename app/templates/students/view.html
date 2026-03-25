@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}{{ student.full_name }}{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-id-card"></i>
+    <span>{{ student.full_name }}</span>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table">
+            <tr><th>ID</th><td>{{ student.id }}</td></tr>
+            <tr><th>First Name</th><td>{{ student.first_name }}</td></tr>
+            <tr><th>Last Name</th><td>{{ student.last_name }}</td></tr>
+            <tr><th>Date of Birth</th><td>{{ student.date_of_birth or 'N/A' }}</td></tr>
+            <tr><th>Address</th><td>{{ student.address or 'N/A' }}</td></tr>
+            <tr><th>Guardian</th><td>{{ student.guardian_name or 'N/A' }} ({{ student.guardian_phone or 'N/A' }})</td></tr>
+            <tr><th>Enrollment Date</th><td>{{ student.enrollment_date }}</td></tr>
+            <tr><th>Class</th><td>{{ student.class_name or 'Not assigned' }}</td></tr>
+        </table>
+        <a href="/students/{{ student.id }}/edit" class="btn btn-warning">Edit</a>
+        <button onclick="generateLowerReport({{ student.id }})" class="btn btn-info">
+            <i class="fas fa-file-pdf"></i> Lower Grades Report
+        </button>
+        <a href="/students" class="btn btn-secondary">Back to List</a>
+        
+        <a href="/reports/student/{{ student.id }}/modern?term=Term%201&year=2025-2026" class="btn btn-sm btn-success" target="_blank">
+            <i class="fas fa-file-pdf"></i> Modern Report
+        </a>
+    </div>
+    <div class="card mt-3">
+        <div class="card-header bg-info text-white">
+            <i class="fas fa-heartbeat"></i> Background & Early Warning
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Orphan:</strong> {{ 'Yes' if student.is_orphan else 'No' }}</p>
+                    <p><strong>Disability:</strong> {{ student.disability|capitalize if student.disability else 'None' }}</p>
+                    <p><strong>Medical Conditions:</strong> {{ student.medical_conditions or 'None' }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Socio‑economic Status:</strong> {{ student.socioeconomic_status|capitalize if student.socioeconomic_status else 'Not specified' }}</p>
+                    <p><strong>Special Education Needs:</strong> {{ 'Yes' if student.special_education_needs else 'No' }}</p>
+                    <p><strong>Notes:</strong> {{ student.notes or 'None' }}</p>
+                </div>
+            </div>
+            <hr>
+            <h5>Early Warning Risk</h5>
+            <div id="risk-indicator">
+                <p class="text-muted">Calculating...</p>
+            </div>
+        </div>
+    </div
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const studentId = {{ student.id }};
+    const term = "Term 1";  // You might want to make this dynamic
+    const year = "2025-2026"; // Could be passed via context or session
+
+    fetch(`/api/risk/student/${studentId}?term=${term}&academic_year=${year}`, {
+        headers: { 'Authorization': 'Bearer {{ session.access_token }}' }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Risk data not available');
+        }
+        return response.json();
+    })
+    .then(data => {
+        let badgeClass = 'bg-success';
+        if (data.risk_level === 'Medium') badgeClass = 'bg-warning';
+        else if (data.risk_level === 'High') badgeClass = 'bg-danger';
+
+        let factorsHtml = '';
+        if (data.factors) {
+            factorsHtml = '<ul class="list-unstyled">';
+            if (data.factors.average_grade) factorsHtml += `<li>Average Grade: ${data.factors.average_grade}%</li>`;
+            if (data.factors.attendance_rate) factorsHtml += `<li>Attendance: ${data.factors.attendance_rate}%</li>`;
+            if (data.factors.background_risk) factorsHtml += `<li>Background risk factor</li>`;
+            factorsHtml += '</ul>';
+        }
+
+        document.getElementById('risk-indicator').innerHTML = `
+            <div class="d-flex align-items-center">
+                <span class="badge ${badgeClass} fs-5 me-3">${data.risk_level}</span>
+                <span>Risk Score: ${data.risk_score.toFixed(2)}</span>
+            </div>
+            ${factorsHtml}
+        `;
+    })
+    .catch(error => {
+        document.getElementById('risk-indicator').innerHTML = '<p class="text-muted">Risk data not yet calculated. <a href="#" onclick="triggerRiskCalculation()">Calculate now</a></p>';
+        console.error(error);
+    });
+});
+
+function triggerRiskCalculation() {
+    // You can implement a button to calculate risk manually
+    alert('Risk calculation will be triggered soon.');
+}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('/api/ai/predict/{{ student.id }}', {
+        headers: { 'Authorization': 'Bearer {{ session.access_token }}' }
+    })
+    .then(res => res.json())
+    .then(data => {
+        let badgeClass = 'bg-success';
+        if (data.risk_level === 'Medium') badgeClass = 'bg-warning';
+        else if (data.risk_level === 'High') badgeClass = 'bg-danger';
+
+        let factorsHtml = `<ul class="list-unstyled">`;
+        if (data.features.avg_grade < 50) factorsHtml += `<li class="text-danger">Low average grade (${data.features.avg_grade.toFixed(1)}%)</li>`;
+        if (data.features.attendance_rate < 85) factorsHtml += `<li class="text-warning">Attendance rate low (${data.features.attendance_rate.toFixed(1)}%)</li>`;
+        if (data.features.orphan) factorsHtml += `<li class="text-warning">Orphan</li>`;
+        if (data.features.disability) factorsHtml += `<li class="text-warning">Has disability</li>`;
+        if (data.features.sen) factorsHtml += `<li class="text-warning">Special education needs</li>`;
+        factorsHtml += '</ul>';
+
+        document.getElementById('ai-risk').innerHTML = `
+            <div class="d-flex align-items-center">
+                <span class="badge ${badgeClass} fs-5 me-3">${data.risk_level}</span>
+                <span>AI‑predicted risk level</span>
+            </div>
+            ${factorsHtml}
+            <small class="text-muted">Based on grades, attendance, and background.</small>
+        `;
+    })
+    .catch(err => {
+        document.getElementById('ai-risk').innerHTML = '<p class="text-muted">Risk prediction unavailable.</p>';
+        console.error(err);
+    });
+});
+</script>
+
+<script>
+function generateLowerReport(studentId) {
+    const token = '{{ session.access_token }}';
+    const term = 'Term 1';
+    const year = '2025-2026';
+    fetch(`/api/reports/student/${studentId}/lower?term=${encodeURIComponent(term)}&year=${encodeURIComponent(year)}`, {
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    })
+    .then(response => {
+        if (!response.ok) throw new Error('Failed to generate report');
+        return response.blob();
+    })
+    .then(blob => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `lower_report_${studentId}_${term}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+    })
+    .catch(error => alert('Error: ' + error.message));
+}
+</script>
+
+</script>>
+
+
+</div>
+{% endblock %}

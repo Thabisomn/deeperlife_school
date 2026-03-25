@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Inventory Summary{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-chart-pie"></i>
+    <span>Inventory Summary</span>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Total Items</h5>
+                <p class="card-text display-6">{{ summary.total_items }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Total Value</h5>
+                <p class="card-text display-6">{{ summary.total_inventory_value }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">Low Stock Items</h5>
+                <p class="card-text display-6">{{ summary.low_stock_count }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3>Low Stock Items</h3>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Item</th>
+            <th>Current Quantity</th>
+            <th>Reorder Level</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in summary.low_stock_items %}
+        <tr>
+            <td>{{ item.name }}</td>
+            <td>{{ item.current_quantity }}</td>
+            <td>{{ item.reorder_level }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="3" class="text-center">No low stock items.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

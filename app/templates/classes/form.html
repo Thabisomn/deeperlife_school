@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-plus-circle"></i>
+    <span>{{ title }}</span>
+</div>
+
+<form method="POST" action="{{ request.path }}">
+    <div class="mb-3">
+        <label for="name" class="form-label">Class Name *</label>
+        <input type="text" class="form-control" id="name" name="name"
+               value="{{ class_obj.name or '' }}" required>
+    </div>
+    <div class="mb-3">
+        <label for="academic_year" class="form-label">Academic Year *</label>
+        <input type="text" class="form-control" id="academic_year" name="academic_year"
+               value="{{ class_obj.academic_year or '' }}" placeholder="e.g., 2025-2026" required>
+    </div>
+    <div class="mb-3">
+        <label for="class_teacher_id" class="form-label">Class Teacher (optional)</label>
+        <select class="form-control" id="class_teacher_id" name="class_teacher_id">
+            <option value="">-- None --</option>
+            {% for s in staff %}
+            <option value="{{ s.id }}"
+                {% if class_obj and class_obj.class_teacher_id == s.id %}selected{% endif %}>
+                {{ s.full_name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label for="assistant_teacher_id" class="form-label">Assistant Teacher (optional)</label>
+        <select class="form-control" id="assistant_teacher_id" name="assistant_teacher_id">
+            <option value="">-- None --</option>
+            {% for s in staff %}
+            <option value="{{ s.id }}"
+                {% if class_obj and class_obj.assistant_teacher_id == s.id %}selected{% endif %}>
+                {{ s.full_name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a href="/classes" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

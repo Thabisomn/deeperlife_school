@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-money-bill-wave"></i>
+    <span>{{ title }}</span>
+</div>
+
+<form method="POST">
+    <div class="mb-3">
+        <label for="invoice_id" class="form-label">Invoice</label>
+        <select class="form-control" id="invoice_id" name="invoice_id" required>
+            <option value="">-- Select Invoice --</option>
+            {% for inv in invoices %}
+                <option value="{{ inv.id }}" {% if request.args.get('invoice_id') and request.args.get('invoice_id')|int == inv.id %}selected{% endif %}>
+                #{{ inv.id }} - {{ inv.student_name }} - {{ inv.amount }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label for="amount_paid" class="form-label">Amount Paid</label>
+        <input type="number" step="0.01" class="form-control" id="amount_paid" name="amount_paid" required>
+    </div>
+    <div class="mb-3">
+        <label for="payment_date" class="form-label">Payment Date</label>
+        <input type="date" class="form-control" id="payment_date" name="payment_date" required>
+    </div>
+    <div class="mb-3">
+        <label for="method" class="form-label">Payment Method</label>
+        <select class="form-control" id="method" name="method">
+            <option value="">-- Select --</option>
+            <option value="cash">Cash</option>
+            <option value="card">Card</option>
+            <option value="bank">Bank Transfer</option>
+            <option value="mobile">Mobile Money</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label for="reference" class="form-label">Reference (optional)</label>
+        <input type="text" class="form-control" id="reference" name="reference">
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a href="/payments" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

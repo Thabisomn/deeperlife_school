@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Fee Defaulters{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-exclamation-triangle"></i>
+    <span>Fee Defaulters</span>
+</div>
+<table class="table" id="defaulters-table">
+    <thead>
+        <tr>
+            <th>Student</th>
+            <th>Invoice #</th>
+            <th>Amount</th>
+            <th>Due Date</th>
+            <th>Days Overdue</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+<script>
+fetch('/api/defaulters', { headers: { 'Authorization': 'Bearer {{ session.access_token }}' } })
+    .then(res => res.json())
+    .then(data => {
+        let html = '';
+        data.forEach(d => {
+            html += `<tr>
+                <td>${d.student_name}</td>
+                <td><a href="/invoices/${d.invoice_id}">#${d.invoice_id}</a></td>
+                <td>${d.amount}</td>
+                <td>${d.due_date}</td>
+                <td>${d.days_overdue}</td>
+                <td>
+                    <a href="/students/${d.student_id}" class="btn btn-sm btn-info">View</a>
+                    <a href="/invoices/${d.invoice_id}" class="btn btn-sm btn-success">Record Payment</a>
+                </td>
+            </tr>`;
+        });
+        document.querySelector('#defaulters-table tbody').innerHTML = html;
+    });
+</script>
+{% endblock %}

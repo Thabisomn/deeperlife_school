@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% block styles %}{% endblock %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Deeper Life English Medium School{% endblock %}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
+    <style>
+        /* Allow navbar items to wrap to next line on large screens */
+        .navbar-nav {
+            flex-wrap: wrap;
+        }
+        /* Ensure dropdowns are absolutely positioned */
+        .dropdown-menu {
+            position: absolute;
+            z-index: 1050;
+        }
+        /* On smaller screens, ensure toggler works and dropdowns stack */
+        @media (max-width: 991.98px) {
+            .navbar-nav {
+                flex-wrap: wrap;
+            }
+            .dropdown-menu {
+                position: static;
+                float: none;
+                width: auto;
+                margin-top: 0;
+                background-color: transparent;
+                border: 0;
+                box-shadow: none;
+                padding-left: 1rem;
+            }
+            .dropdown-menu .dropdown-item {
+                color: white;
+            }
+            .dropdown-menu .dropdown-item:hover {
+                background-color: rgba(255,255,255,0.1);
+            }
+        }
+        /* Optional: reduce padding on nav links to save space */
+        .navbar-nav .nav-link {
+            padding: 0.5rem 0.7rem;
+            font-size: 0.9rem;
+        }
+        /* Right‑side navbar items: push to the end */
+        .navbar-nav.ms-auto {
+            margin-left: auto;
+        }
+        /* Optional: add some spacing between search and dropdown */
+        .navbar-nav.ms-auto .nav-item:first-child {
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary py-2"> 
+        <div class="container-fluid">
+            {% block navbar_brand %}
+                <a class="navbar-brand" href="/">Deeper Life</a>
+            {% endblock %}
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <!-- Left side navigation – role‑based menus (grouped) -->
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    {% if session.get('access_token') %}
+                        <!-- Dashboard (always visible) -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('main.index') }}">
+                                <i class="fas fa-tachometer-alt me-1"></i> Dashboard
+                            </a>
+                        </li>
+                
+                        <!-- Students dropdown (admin, principal, teacher) -->
+                        {% if session.get('user_role') in ['admin', 'principal', 'proprietor', 'teacher'] %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-graduate me-1"></i> Students
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/students/classes">Browse by Class</a></li>
+                                <li><a class="dropdown-item" href="/students/create">Add New Student</a></li>
+                                <li><a class="dropdown-item" href="/student-analysis">AI Student Analysis</a></li>
+                            </ul>
+                        </li>
+                        {% endif %}
+        
+                        <!-- Management dropdown (admin/principal only) -->
+                        {% if session.get('user_role') in ['admin', 'principal', 'proprietor'] %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-cog me-1"></i> Management
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/staff">View Staff</a></li>
+                                <li><a class="dropdown-item" href="/staff/create">Add Staff</a></li>
+                                <li><a class="dropdown-item" href="/users">User Management</a></li>
+                                <li><a class="dropdown-item" href="/duty_roster">Duty Roster</a></li>
+                                <li><a class="dropdown-item" href="/settings/school">School Settings</a></li>
+                            </ul>
+                        </li>
+                        {% endif %}
+            
+                        <!-- Academics dropdown (teachers & admin) -->
+                        {% if session.get('user_role') in ['admin', 'principal', 'proprietor', 'teacher'] %}
+                        <li class="nav-item dropdown">  
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-book-open me-1"></i> Academics
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/classes">Classes</a></li>
+                                <li><a class="dropdown-item" href="/subjects">Subjects</a></li>
+                                <li><a class="dropdown-item" href="/assessments">Assessments</a></li>
+                                <li><a class="dropdown-item" href="/grades">Grades</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/lesson_plans">Lesson Plans</a></li>
+                                <li><a class="dropdown-item" href="/lesson_plan/create">New Lesson Plan</a></li> 
+                            </ul>
+                        </li>   
+                        {% endif %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/library">
+                                <i class="fas fa-book me-1"></i> Library
+                            </a> 
+                        </li>
+                        <!-- Attendance dropdown (all staff) -->
+                        {% if session.get('user_role') in ['admin', 'principal', 'proprietor', 'teacher', 'accountant'] %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-calendar-check me-1"></i> Attendance
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/attendance">My Dashboard</a></li>
+                                <li><a class="dropdown-item" href="/attendance/my-records">My Records</a></li>
+                                <li><a class="dropdown-item" href="/attendance/class/1">Student Attendance</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" onclick="clockIn(); return false;"><i class="fas fa-sign-in-alt me-2"></i>Clock In</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="clockOut(); return false;"><i class="fas fa-sign-out-alt me-2"></i>Clock Out</a></li>
+                            </ul>
+                        </li>
+                        {% endif %}
+                        
+                        <!-- Finance dropdown (admin/accountant) -->
+                        {% if session.get('user_role') in ['admin', 'principal', 'proprietor', 'accountant'] %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-coins me-1"></i> Finance
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/invoices">Invoices</a></li>
+                                <li><a class="dropdown-item" href="/payments">Payments</a></li>
+                                <li><a class="dropdown-item" href="/expenses">Expenses</a></li>
+                                <li><a class="dropdown-item" href="/finance/summary">Summary</a></li>
+                                <li><a class="dropdown-item" href="/finance/reports">Financial Reports</a></li>
+                            </ul>
+                        </li>
+                        {% endif %}
+                            
+                        <!-- Inventory dropdown (admin/accountant) -->
+                        {% if session.get('user_role') in ['admin', 'principal', 'proprietor', 'accountant'] %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                               <i class="fas fa-boxes me-1"></i> Inventory
+                            </a> 
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/inventory/items">Items</a></li>
+                                <li><a class="dropdown-item" href="/inventory/categories">Categories</a></li>
+                                <li><a class="dropdown-item" href="/inventory/movements">Movements</a></li>
+                                <li><a class="dropdown-item" href="/inventory/summary">Summary</a></li>
+                            </ul>
+                        </li>   
+                        {% endif %}
+                                
+                        <!-- Notices dropdown (all staff) -->
+                        {% if session.get('user_role') in ['admin', 'principal', 'proprietor', 'teacher'] %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-bullhorn me-1"></i> Notices
+                            </a> 
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/notices">View Notices</a></li>
+                                <li><a class="dropdown-item" href="/notices/create">Post Notice</a></li>
+                            </ul>
+                        </li>
+                        {% endif %}
+                            
+                        {% if session.user_role == 'proprietor' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/proprietor/dashboard">
+                                <i class="fas fa-chart-line"></i> Owner Dashboard
+                            </a>
+                        </li>
+                        {% endif %}
+                                
+                        <!-- Parent/Student portals (separate) -->
+                        {% if session.user_role == 'parent' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/parent/dashboard"><i class="fas fa-users me-1"></i> Parent Portal</a>
+                        </li>
+                        {% endif %}
+                        {% if session.user_role == 'student' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/student/dashboard"><i class="fas fa-user-graduate me-1"></i> Student Portal</a>
+                        </li>    
+                        {% endif %}
+                    {% endif %}
+                </ul>
+                                
+                <!-- Right side – user info and account actions (pushed to far right) -->
+                {% block navbar_right %}
+                    <ul class="navbar-nav ms-auto">
+                        {% if session.get('access_token') %}
+                            <li class="nav-item">
+                                <form class="d-flex" action="{{ url_for('main.search') }}" method="get">
+                                    <input class="form-control me-2" type="search" name="q" placeholder="Search..." aria-label="Search">
+                                    <button class="btn btn-outline-light" type="submit"><i class="fas fa-search"></i></button>
+                                </form>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-user-circle fa-lg me-1"></i>
+                                    <span>{{ session.get('user_email') }}</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="{{ url_for('profile.change_password') }}">
+                                        <i class="fas fa-key me-2"></i>Change Password
+                                    </a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">
+                                        <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                    </a></li>
+                                </ul>
+                            </li>  
+                        {% else %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('auth.login_page') }}">
+                                    <i class="fas fa-sign-in-alt me-1"></i> Login
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                {% endblock %}
+            </div>
+        </div>
+    </nav>
+                    
+    <main class="container my-4">
+        <!-- Flash messages --> 
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-container position-fixed top-0 end-0 p-3" style="z-index: 1050; max-width: 400px;">
+                    {% for category, message in messages %} 
+                        <div class="alert alert-{{ category }} alert-dismissible fade show shadow-lg d-flex align-items-center" role="alert">
+                            {% if category == 'success' %}
+                                <i class="fas fa-check-circle fs-4 me-2 text-success"></i>
+                            {% elif category == 'danger' %}
+                                <i class="fas fa-exclamation-triangle fs-4 me-2 text-danger"></i>
+                            {% elif category == 'warning' %}
+                                <i class="fas fa-exclamation-circle fs-4 me-2 text-warning"></i>
+                            {% elif category == 'info' %}
+                                <i class="fas fa-info-circle fs-4 me-2 text-info"></i>
+                            {% endif %}
+                            <div class="flex-grow-1">{{ message }}</div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+                                        
+        {% block content %}{% endblock %}
+    </main>
+                            
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js (if used) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Auto‑dismiss flash messages after 5 seconds
+        setTimeout(function() {  
+            var alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                var bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    </script>       
+    
+<script>
+function getLocation(action) {
+    return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+            reject('Geolocation not supported.');
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            position => resolve({ lat: position.coords.latitude, lng: position.coords.longitude }),
+            error => {
+                let message = 'Location access failed. ';   
+                switch(error.code) {
+                    case error.PERMISSION_DENIED:
+                        message += 'Please allow location access in your browser settings.';
+                        break;
+                    case error.POSITION_UNAVAILABLE:
+                        message += 'Location information unavailable.';
+                        break;
+                    case error.TIMEOUT:
+                        message += 'Location request timed out.';
+                        break;
+                    default:
+                        message += 'Unknown error.';
+                }
+                reject(message);
+            }               
+        );
+    });
+}
+    
+function clockIn() {
+    getLocation('clock in')
+        .then(coords => {
+            return fetch('/attendance/clock-in', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(coords)
+            });  
+        })          
+        .then(response => {
+            if (response.ok) {
+                alert('Clocked in successfully.');
+                location.reload();
+            } else {
+                return response.json().then(data => { throw new Error(data.error || 'Clock in failed'); });
+            }
+        })
+        .catch(error => {
+            if (confirm(error + '\n\nDo you want to clock in without location? (Admin must allow this)')) {
+                fetch('/attendance/clock-in', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lat: 0, lng: 0 })
+                })
+                .then(response => {
+                    if (response.ok) {
+                        alert('Clocked in successfully.');
+                        location.reload();
+                    } else {
+                        response.json().then(data => alert(data.error || 'Clock in failed'));
+                    }
+                });
+            }
+        });
+}
+                            
+function clockOut() {
+    getLocation('clock out')
+        .then(coords => {
+            return fetch('/attendance/clock-out', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(coords)
+            });
+        })
+        .then(response => {
+            if (response.ok) {
+                alert('Clocked out successfully.');
+                location.reload();
+            } else {
+                return response.json().then(data => { throw new Error(data.error || 'Clock out failed'); });
+            }
+        })
+        .catch(error => {
+            if (confirm(error + '\n\nDo you want to clock out without location? (Admin must allow this)')) {
+                fetch('/attendance/clock-out', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lat: 0, lng: 0 })
+                })
+                .then(response => {
+                    if (response.ok) {
+                        alert('Clocked out successfully.'); 
+                        location.reload();
+                    } else {
+                        response.json().then(data => alert(data.error || 'Clock out failed'));
+                    }
+                });
+            }
+        });
+}
+</script>
+</body>
+</html>

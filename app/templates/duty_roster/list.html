@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Duty Roster{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="module-header">
+        <i class="fas fa-calendar-alt"></i>
+        <span>Weekly Duty Roster</span>
+    </div>
+    <a href="/duty_roster/create" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add Week
+    </a>
+</div>
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Week</th>
+            <th>Staff on Duty</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in rosters %}
+        <tr>
+            <td>Week {{ r.week_number }}</td>
+            <td>
+                {% for s in r.staff %}
+                    <span class="badge bg-info">{{ s.full_name() }}</span>
+                {% endfor %}
+            </td>
+            <td>
+                <a href="/duty_roster/{{ r.id }}/edit" class="btn btn-sm btn-warning">Edit</a>
+                <form action="/duty_roster/{{ r.id }}/delete" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this week?')">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="3" class="text-center">No duty roster entries yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

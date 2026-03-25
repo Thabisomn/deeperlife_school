@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Early Warning Dashboard{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-exclamation-triangle"></i>
+    <span>Early Warning – Student Risk Overview</span>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="module-header">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>Early Warning – Student Risk Overview</span>
+    </div>
+    <button id="retrainBtn" class="btn btn-primary">
+        <i class="fas fa-sync-alt"></i> Retrain Model
+    </button>
+</div>
+
+<ul class="nav nav-tabs mb-3" id="riskTab" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="high-tab" data-bs-toggle="tab" data-bs-target="#high" type="button" role="tab">High Risk <span class="badge bg-danger">{{ high_risk|length }}</span></button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="medium-tab" data-bs-toggle="tab" data-bs-target="#medium" type="button" role="tab">Medium Risk <span class="badge bg-warning">{{ medium_risk|length }}</span></button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="low-tab" data-bs-toggle="tab" data-bs-target="#low" type="button" role="tab">Low Risk <span class="badge bg-success">{{ low_risk|length }}</span></button>
+    </li>
+</ul>
+
+<div class="tab-content" id="riskTabContent">
+    <!-- High Risk -->
+    <div class="tab-pane fade show active" id="high" role="tabpanel">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Risk Level</th>
+                        <th>Key Factors</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in high_risk %}
+                    <tr>
+                        <td>{{ s.student_name }}</td>
+                        <td><span class="badge bg-danger">High</span></td>
+                        <td>
+                            <ul class="list-unstyled mb-0">
+                                {% if s.features.avg_grade < 50 %}<li>Low grades ({{ "%.1f"|format(s.features.avg_grade) }}%)</li>{% endif %}
+                                {% if s.features.attendance_rate < 85 %}<li>Low attendance ({{ "%.1f"|format(s.features.attendance_rate) }}%)</li>{% endif %}
+                                {% if s.features.orphan %}<li>Orphan</li>{% endif %}
+                                {% if s.features.disability %}<li>Disability</li>{% endif %}
+                                {% if s.features.sen %}<li>Special needs</li>{% endif %}
+                            </ul>
+                        </td>
+                        <td>
+                            <a href="/students/{{ s.student_id }}" class="btn btn-sm btn-info">View</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center">No high‑risk students.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Medium Risk -->
+    <div class="tab-pane fade" id="medium" role="tabpanel">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Risk Level</th>
+                        <th>Key Factors</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in medium_risk %}
+                    <tr>
+                        <td>{{ s.student_name }}</td>
+                        <td><span class="badge bg-warning">Medium</span></td>
+                        <td>
+                            <ul class="list-unstyled mb-0">
+                                {% if s.features.avg_grade < 60 %}<li>Grades: {{ "%.1f"|format(s.features.avg_grade) }}%</li>{% endif %}
+                                {% if s.features.attendance_rate < 90 %}<li>Attendance: {{ "%.1f"|format(s.features.attendance_rate) }}%</li>{% endif %}
+                                {% if s.features.orphan %}<li>Orphan</li>{% endif %}
+                                {% if s.features.disability %}<li>Disability</li>{% endif %}
+                                {% if s.features.sen %}<li>Special needs</li>{% endif %}
+                            </ul>
+                        </td>
+                        <td>
+                            <a href="/students/{{ s.student_id }}" class="btn btn-sm btn-info">View</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center">No medium‑risk students.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Low Risk -->
+    <div class="tab-pane fade" id="low" role="tabpanel">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Risk Level</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in low_risk %}
+                    <tr>
+                        <td>{{ s.student_name }}</td>
+                        <td><span class="badge bg-success">Low</span></td>
+                        <td>
+                            <a href="/students/{{ s.student_id }}" class="btn btn-sm btn-info">View</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="text-center">No low‑risk students.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div
+
+<script>
+document.getElementById('retrainBtn').addEventListener('click', function() {
+    if (!confirm('Retraining may take a moment. Continue?')) return;
+    fetch('/api/ai/train', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer {{ session.access_token }}' }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.message) {
+            alert('Success: ' + data.message);
+            location.reload();
+        } else {
+            alert('Error: ' + data.error);
+        }
+    })
+    .catch(err => alert('Network error: ' + err));
+});
+</script>
+{% endblock %}

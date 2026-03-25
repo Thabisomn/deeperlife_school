@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Search Results{% endblock %}
+{% block content %}
+<div class="module-header">
+    <i class="fas fa-search"></i>
+    <span>Search Results for "{{ query }}"</span>
+</div>
+
+{% if not results.students and not results.staff and not results.classes and not results.subjects and not results.notices and not results.invoices %}
+    <p class="text-muted">No results found.</p>
+{% else %}
+
+    {% if results.students %}
+    <div class="card mb-3">
+        <div class="card-header bg-primary text-white">Students</div>
+        <div class="card-body">
+            <ul class="list-group">
+                {% for s in results.students %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <a href="/students/{{ s.id }}">{{ s.full_name() }}</a>
+                    <span class="badge bg-secondary">Class: {{ s.class.name if s.class else 'N/A' }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if results.staff %}
+    <div class="card mb-3">
+        <div class="card-header bg-success text-white">Staff</div>
+        <div class="card-body">
+            <ul class="list-group">
+                {% for s in results.staff %}
+                <li class="list-group-item">
+                    <a href="/staff/{{ s.id }}">{{ s.full_name() }}</a>
+                    <span class="badge bg-info ms-2">{{ s.role }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if results.classes %}
+    <div class="card mb-3">
+        <div class="card-header bg-info text-white">Classes</div>
+        <div class="card-body">
+            <ul class="list-group">
+                {% for c in results.classes %}
+                <li class="list-group-item">
+                    <a href="/classes/{{ c.id }}">{{ c.name }} ({{ c.academic_year }})</a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if results.subjects %}
+    <div class="card mb-3">
+        <div class="card-header bg-warning text-dark">Subjects</div>
+        <div class="card-body">
+            <ul class="list-group">
+                {% for s in results.subjects %}
+                <li class="list-group-item">
+                    <a href="/subjects/{{ s.id }}">{{ s.name }} (Class {{ s.class.name }})</a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if results.notices %}
+    <div class="card mb-3">
+        <div class="card-header bg-secondary text-white">Notices</div>
+        <div class="card-body">
+            <ul class="list-group">
+                {% for n in results.notices %}
+                <li class="list-group-item">
+                    <a href="/notices/{{ n.id }}">{{ n.title }}</a>
+                    <span class="text-muted small ms-2">{{ n.posted_date.strftime('%Y-%m-%d') }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if results.invoices %}
+    <div class="card mb-3">
+        <div class="card-header bg-danger text-white">Invoices</div>
+        <div class="card-body">
+            <ul class="list-group">
+                {% for i in results.invoices %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <a href="/invoices/{{ i.id }}">Invoice #{{ i.id }} – {{ i.student.full_name() }}</a>
+                    <span class="badge bg-secondary">{{ i.amount }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+{% endif %}
+{% endblock %}
